@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Privacy Policy | INCOIS</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* ========== FULL home.css STYLES (same as main index) ========== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            color: white;
+            background: linear-gradient(135deg, #0c2461 0%, #1e3799 50%, #4a69bd 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        .ocean-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            overflow: hidden;
+        }
+
+        .wave {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100px;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120" preserveAspectRatio="none"><path d="M321.39 56.44c58-10.79 114.16-30.13 172-41.86 82.39-16.72 168.19-17.73 250.45-.39C823.78 31 906.67 72 985.66 92.83c70.05 18.48 146.53 26.09 214.34 3V0H0v27.35a600.21 600.21 0 00321.39 29.09z" fill="rgba(255,255,255,0.1)"/></svg>');
+            background-size: 1000px 100px;
+            animation: waveMove 15s linear infinite;
+        }
+
+        .wave-1 {
+            opacity: 0.3;
+            animation-duration: 20s;
+            bottom: 20px;
+        }
+
+        .wave-2 {
+            opacity: 0.2;
+            animation-duration: 15s;
+            bottom: 10px;
+            background-size: 900px 90px;
+        }
+
+        .wave-3 {
+            opacity: 0.1;
+            animation-duration: 10s;
+            bottom: 0;
+            background-size: 800px 80px;
+        }
+
+        @keyframes waveMove {
+            0% { background-position-x: 0; }
+            100% { background-position-x: 1000px; }
+        }
+
+        .bubble {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            animation: bubbleFloat 15s infinite linear;
+        }
+
+        .b1 { width: 40px; height: 40px; left: 10%; animation-duration: 20s; }
+        .b2 { width: 25px; height: 25px; left: 30%; animation-duration: 15s; animation-delay: 2s; }
+        .b3 { width: 35px; height: 35px; left: 50%; animation-duration: 18s; animation-delay: 4s; }
+        .b4 { width: 20px; height: 20px; left: 70%; animation-duration: 12s; animation-delay: 1s; }
+        .b5 { width: 30px; height: 30px; left: 90%; animation-duration: 22s; animation-delay: 3s; }
+
+        @keyframes bubbleFloat {
+            0% { bottom: -50px; transform: translateX(0); opacity: 0; }
+            10% { opacity: 0.3; }
+            50% { transform: translateX(100px); opacity: 0.5; }
+            100% { bottom: 100vh; transform: translateX(-100px); opacity: 0; }
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 60px auto;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(12px);
+            border-radius: 28px;
+            padding: 40px;
+            border: 1px solid rgba(255,255,255,0.2);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            position: relative;
+            z-index: 2;
+        }
+
+        h1 {
+            font-size: 32px;
+            text-align: center;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        h1::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 3px;
+            background: linear-gradient(90deg, #3498db, transparent, #3498db);
+        }
+
+        h2 {
+            color: #3498db;
+            margin: 25px 0 15px;
+            font-size: 22px;
+        }
+
+        p, li {
+            color: rgba(255,255,255,0.9);
+            line-height: 1.7;
+            margin-bottom: 15px;
+        }
+
+        ul {
+            margin: 15px 0 15px 30px;
+        }
+
+        li {
+            margin: 8px 0;
+        }
+
+        .last-updated {
+            font-size: 14px;
+            color: #3498db;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255,255,255,0.2);
+            text-align: right;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 30px;
+            padding: 12px 28px;
+            background: linear-gradient(90deg, #2F80ED, #38B6FF);
+            border-radius: 40px;
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .back-link:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(47,128,237,0.4);
+        }
+
+        @media (max-width: 768px) {
+            .container { padding: 25px; margin: 30px 20px; }
+            h1 { font-size: 26px; }
+            h2 { font-size: 20px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="ocean-bg">
+        <div class="wave wave-1"></div>
+        <div class="wave wave-2"></div>
+        <div class="wave wave-3"></div>
+        <div class="bubble b1"></div>
+        <div class="bubble b2"></div>
+        <div class="bubble b3"></div>
+        <div class="bubble b4"></div>
+        <div class="bubble b5"></div>
+    </div>
+
+    <div class="container">
+        <h1><i class="fas fa-shield-alt"></i> Privacy Policy</h1>
+        <p>At INCOIS Ocean Hazard Reporting & Alert System, we are committed to protecting your privacy. This policy explains how we collect, use, and safeguard your information.</p>
+        <h2><i class="fas fa-database"></i> Information We Collect</h2>
+        <ul><li>Account details (name, email, encrypted password)</li><li>Hazard reports (location, description, photos)</li><li>Location data (with your permission for map features)</li><li>Preferences and settings</li></ul>
+        <h2><i class="fas fa-chart-line"></i> How We Use Your Information</h2>
+        <p>To provide hazard alerts, verify reports, improve our AI predictions, and enhance coastal safety. Your data is never sold to third parties.</p>
+        <h2><i class="fas fa-share-alt"></i> Sharing</h2>
+        <p>We may share anonymized statistics or reports with government authorities for disaster response. Personal data is only shared with your consent or when required by law.</p>
+        <h2><i class="fas fa-map-marker-alt"></i> Location Data</h2>
+        <p>Used only for showing nearby hazards and shelters. You can disable location sharing anytime in your browser settings.</p>
+        <h2><i class="fas fa-lock"></i> Security</h2>
+        <p>We use encryption and secure servers. However, no internet transmission is 100% secure – use at your own risk.</p>
+        <h2><i class="fas fa-user-clock"></i> Your Rights</h2>
+        <p>Access, correct, or delete your data by contacting <strong>privacy@incois.gov.in</strong>.</p>
+        <div class="last-updated"><i class="far fa-calendar-alt"></i> Last Updated: May 2025</div>
+        <a href="index.html" class="back-link"><i class="fas fa-arrow-left"></i> Back to Home</a>
+    </div>
+</body>
+</html>

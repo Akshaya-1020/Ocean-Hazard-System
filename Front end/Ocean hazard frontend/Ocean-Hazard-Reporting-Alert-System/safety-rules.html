@@ -1,0 +1,1470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Safety Guide - INCOIS Alert System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Safety Guide Page Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            color: white;
+            background: linear-gradient(135deg, #0c2461 0%, #1e3799 50%, #4a69bd 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .ocean-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            overflow: hidden;
+        }
+
+        .wave {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100px;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120" preserveAspectRatio="none"><path d="M321.39 56.44c58-10.79 114.16-30.13 172-41.86 82.39-16.72 168.19-17.73 250.45-.39C823.78 31 906.67 72 985.66 92.83c70.05 18.48 146.53 26.09 214.34 3V0H0v27.35a600.21 600.21 0 00321.39 29.09z" fill="rgba(255,255,255,0.1)"/></svg>');
+            background-size: 1000px 100px;
+            animation: waveMove 15s linear infinite;
+        }
+
+        .wave-1 { opacity: 0.3; animation-duration: 20s; bottom: 20px; }
+        .wave-2 { opacity: 0.2; animation-duration: 15s; bottom: 10px; background-size: 900px 90px; }
+        .wave-3 { opacity: 0.1; animation-duration: 10s; bottom: 0; background-size: 800px 80px; }
+
+        @keyframes waveMove {
+            0% { background-position-x: 0; }
+            100% { background-position-x: 1000px; }
+        }
+
+        .bubble {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            animation: bubbleFloat 15s infinite linear;
+        }
+
+        .b1 { width: 40px; height: 40px; left: 10%; animation-duration: 20s; }
+        .b2 { width: 25px; height: 25px; left: 30%; animation-duration: 15s; animation-delay: 2s; }
+        .b3 { width: 35px; height: 35px; left: 50%; animation-duration: 18s; animation-delay: 4s; }
+        .b4 { width: 20px; height: 20px; left: 70%; animation-duration: 12s; animation-delay: 1s; }
+        .b5 { width: 30px; height: 30px; left: 90%; animation-duration: 22s; animation-delay: 3s; }
+
+        @keyframes bubbleFloat {
+            0% { bottom: -50px; transform: translateX(0); opacity: 0; }
+            10% { opacity: 0.3; }
+            50% { transform: translateX(100px); opacity: 0.5; }
+            100% { bottom: 100vh; transform: translateX(-100px); opacity: 0; }
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(90deg, rgba(10, 61, 98, 0.9), rgba(30, 87, 153, 0.9));
+            padding: 20px 40px;
+            border-bottom: 2px solid rgba(52, 152, 219, 0.3);
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .logo-area {
+            flex: 1;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .logo:hover {
+            transform: scale(1.02);
+        }
+
+        .logo i {
+            font-size: 40px;
+            color: #3498db;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 50%;
+            border: 2px solid rgba(52, 152, 219, 0.5);
+        }
+
+        .logo h1 {
+            font-size: 28px;
+            margin-bottom: 5px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .logo p {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+        .system-info {
+            flex: 2;
+            text-align: center;
+        }
+
+        .system-info h2 {
+            font-size: 24px;
+            margin-bottom: 5px;
+            background: linear-gradient(90deg, #fff, #3498db);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .system-info p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .live-info {
+            flex: 1;
+            text-align: right;
+        }
+
+        .time-display {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .time-display i {
+            color: #2ecc71;
+            animation: pulse 2s infinite;
+        }
+
+        .date-display {
+            font-size: 14px;
+            opacity: 0.8;
+            margin-bottom: 10px;
+        }
+
+        .status {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 8px;
+            font-size: 14px;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #2ecc71;
+            box-shadow: 0 0 10px #2ecc71;
+            animation: blink 1.5s infinite;
+        }
+
+        .radar-line {
+            position: absolute;
+            bottom: 0;
+            left: -100%;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #3498db, transparent);
+            animation: radarScan 8s linear infinite;
+        }
+
+        @keyframes radarScan {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        /* Navigation */
+        .page-nav {
+            background: rgba(10, 61, 98, 0.9);
+            backdrop-filter: blur(10px);
+            border-bottom: 2px solid rgba(52, 152, 219, 0.3);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .nav-link {
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            padding: 15px 25px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+            font-weight: 500;
+        }
+
+        .nav-link:hover {
+            color: white;
+            background: rgba(52, 152, 219, 0.1);
+            border-bottom-color: rgba(52, 152, 219, 0.5);
+        }
+
+        .nav-link.active {
+            color: #3498db;
+            background: rgba(52, 152, 219, 0.1);
+            border-bottom-color: #3498db;
+        }
+
+        /* Main Content */
+        .main-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        /* Page Header */
+        .page-header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 30px;
+            background: linear-gradient(135deg, rgba(10, 61, 98, 0.8), rgba(30, 87, 153, 0.8));
+            border-radius: 20px;
+            border: 1px solid rgba(52, 152, 219, 0.3);
+        }
+
+        .page-header h1 {
+            font-size: 36px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .page-subtitle {
+            font-size: 18px;
+            opacity: 0.9;
+            max-width: 800px;
+            margin: 0 auto 30px;
+        }
+
+        /* Safety Sections */
+        .safety-sections {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+            margin-bottom: 50px;
+        }
+
+        .safety-section {
+            background: linear-gradient(135deg, 
+                rgba(13, 36, 73, 0.95) 0%,
+                rgba(22, 42, 95, 0.95) 100%);
+            border-radius: 15px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s;
+            backdrop-filter: blur(10px);
+        }
+
+        .safety-section:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+            border-color: rgba(52, 152, 219, 0.3);
+        }
+
+        .safety-header {
+            padding: 25px 30px;
+            display: flex;
+            align-items: center;
+            gap: 25px;
+            background: rgba(0, 0, 0, 0.2);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .safety-icon {
+            font-size: 40px;
+            width: 70px;
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(52, 152, 219, 0.1);
+            border-radius: 50%;
+            border: 2px solid rgba(52, 152, 219, 0.3);
+        }
+
+        .safety-title {
+            flex: 1;
+        }
+
+        .safety-title h2 {
+            font-size: 24px;
+            margin-bottom: 8px;
+            text-align: left;
+        }
+
+        .safety-title h2::after {
+            display: none;
+        }
+
+        .risk-level {
+            display: inline-block;
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .risk-level.critical {
+            background: rgba(231, 76, 60, 0.2);
+            color: #e74c3c;
+            border: 1px solid rgba(231, 76, 60, 0.3);
+        }
+
+        .risk-level.high {
+            background: rgba(230, 126, 34, 0.2);
+            color: #e67e22;
+            border: 1px solid rgba(230, 126, 34, 0.3);
+        }
+
+        .risk-level.medium {
+            background: rgba(241, 196, 15, 0.2);
+            color: #f1c40f;
+            border: 1px solid rgba(241, 196, 15, 0.3);
+        }
+
+        .risk-level.low {
+            background: rgba(46, 204, 113, 0.2);
+            color: #2ecc71;
+            border: 1px solid rgba(46, 204, 113, 0.3);
+        }
+
+        .safety-body {
+            padding: 30px;
+        }
+
+        .safety-rules {
+            margin-bottom: 25px;
+        }
+
+        .safety-rules h3 {
+            font-size: 20px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: rgba(52, 152, 219, 0.9);
+        }
+
+        .rules-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .rules-list li {
+            padding: 12px 0;
+            padding-left: 40px;
+            position: relative;
+            line-height: 1.6;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .rules-list li:last-child {
+            border-bottom: none;
+        }
+
+        .rules-list li:before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            width: 30px;
+            height: 30px;
+            background: rgba(52, 152, 219, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #2ecc71;
+            font-weight: bold;
+        }
+
+        .emergency-rules {
+            background: rgba(231, 76, 60, 0.1);
+            padding: 25px;
+            border-radius: 10px;
+            border-left: 4px solid rgba(231, 76, 60, 0.5);
+        }
+
+        .emergency-rules h3 {
+            font-size: 20px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: rgba(231, 76, 60, 0.9);
+        }
+
+        .emergency-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .emergency-list li {
+            padding: 10px 0;
+            padding-left: 35px;
+            position: relative;
+            line-height: 1.6;
+        }
+
+        .emergency-list li:before {
+            content: '⚠️';
+            position: absolute;
+            left: 0;
+            font-size: 20px;
+        }
+
+        /* Quick Safety Tips */
+        .safety-tips {
+            margin-top: 30px;
+        }
+
+        .safety-tips h3 {
+            font-size: 20px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: rgba(52, 152, 219, 0.9);
+        }
+
+        .tips-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .tip-card {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s;
+        }
+
+        .tip-card:hover {
+            background: rgba(52, 152, 219, 0.1);
+            border-color: rgba(52, 152, 219, 0.3);
+            transform: translateY(-3px);
+        }
+
+        .tip-card i {
+            font-size: 30px;
+            color: rgba(52, 152, 219, 0.9);
+            margin-bottom: 15px;
+        }
+
+        .tip-card h4 {
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+
+        .tip-card p {
+            font-size: 14px;
+            opacity: 0.8;
+        }
+
+        /* Download Section */
+        .download-section {
+            background: linear-gradient(135deg, rgba(10, 61, 98, 0.8), rgba(30, 87, 153, 0.8));
+            border-radius: 15px;
+            padding: 40px;
+            text-align: center;
+            margin-bottom: 50px;
+            border: 1px solid rgba(52, 152, 219, 0.3);
+        }
+
+        .download-section h2 {
+            font-size: 28px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .download-section p {
+            font-size: 16px;
+            opacity: 0.9;
+            max-width: 700px;
+            margin: 0 auto 30px;
+            line-height: 1.6;
+        }
+
+        .download-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .download-btn {
+            padding: 15px 30px;
+            background: linear-gradient(90deg, #3498db, #2980b9);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 500;
+            transition: all 0.3s;
+            text-decoration: none;
+        }
+
+        .download-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(52, 152, 219, 0.3);
+        }
+
+        .download-btn.pdf {
+            background: linear-gradient(90deg, #e74c3c, #c0392b);
+        }
+
+        .download-btn.guide {
+            background: linear-gradient(90deg, #2ecc71, #27ae60);
+        }
+
+        /* Footer */
+        .footer-area {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px 40px;
+        }
+
+        .emergency-panel {
+            background: linear-gradient(135deg, rgba(231, 76, 60, 0.1), rgba(230, 126, 34, 0.1));
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            border-left: 5px solid #e74c3c;
+            backdrop-filter: blur(10px);
+        }
+
+        .emergency-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .emergency-header h3 {
+            font-size: 24px;
+            flex: 1;
+        }
+
+        .emergency-call {
+            background: linear-gradient(90deg, rgba(231, 76, 60, 0.9), rgba(192, 57, 43, 0.8));
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 30px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s;
+        }
+
+        .emergency-call:hover {
+            background: linear-gradient(90deg, rgba(231, 76, 60, 1), rgba(192, 57, 43, 0.9));
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(231, 76, 60, 0.3);
+        }
+
+        .emergency-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+        }
+
+        .emergency-contacts h4,
+        .safety-info h4 {
+            font-size: 18px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .emergency-contacts ul {
+            list-style: none;
+        }
+
+        .emergency-contacts li {
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .emergency-contacts button {
+            background: rgba(231, 76, 60, 0.2);
+            color: white;
+            border: 1px solid rgba(231, 76, 60, 0.3);
+            padding: 5px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .emergency-contacts button:hover {
+            background: rgba(231, 76, 60, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .safety-info p {
+            opacity: 0.9;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+
+        .safety-info button {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+        }
+
+        .safety-info button:hover {
+            background: rgba(52, 152, 219, 0.3);
+            transform: translateY(-2px);
+        }
+
+        /* Main Footer */
+        .main-footer {
+            background: rgba(10, 25, 47, 0.9);
+            border-radius: 10px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+        }
+
+        .footer-content {
+            text-align: center;
+        }
+
+        .footer-logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 24px;
+            font-weight: bold;
+            color: rgba(52, 152, 219, 0.9);
+            margin-bottom: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .footer-logo:hover {
+            transform: scale(1.05);
+        }
+
+        .footer-logo i {
+            font-size: 28px;
+        }
+
+        .footer-info p {
+            opacity: 0.8;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+
+        .version {
+            opacity: 0.6 !important;
+            font-size: 12px !important;
+            margin-top: 10px;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 25px;
+            flex-wrap: wrap;
+        }
+
+        .footer-links a {
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            transition: all 0.3s;
+            padding: 5px 10px;
+            border-radius: 15px;
+        }
+
+        .footer-links a:hover {
+            color: rgba(52, 152, 219, 0.9);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Alert Modal */
+        .alert-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .alert-box {
+            background: linear-gradient(135deg, #0c2461 0%, #1e3799 100%);
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+            border: 1px solid rgba(52, 152, 219, 0.3);
+        }
+
+        .alert-box h4 {
+            font-size: 20px;
+            margin-bottom: 15px;
+            color: rgba(52, 152, 219, 0.9);
+        }
+
+        .alert-box p {
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+
+        .alert-box button {
+            background: rgba(52, 152, 219, 0.9);
+            color: white;
+            border: none;
+            padding: 10px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        .alert-box button:hover {
+            background: rgba(41, 128, 185, 0.9);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.3);
+        }
+
+        /* Animations */
+        @keyframes wave {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-10px) scale(1.1); }
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes heat {
+            0%, 100% { color: #ff6b6b; transform: scale(1); }
+            50% { color: #ff3838; transform: scale(1.2); }
+        }
+
+        .wave-animate { animation: wave 2s ease-in-out infinite; }
+        .spin-animate { animation: spin 3s linear infinite; }
+        .pulse-animate { animation: pulse 2s ease-in-out infinite; }
+        .float-animate { animation: float 3s ease-in-out infinite; }
+        .heat-animate { animation: heat 1.5s ease-in-out infinite; }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .header-content {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .live-info {
+                text-align: center;
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .tips-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .emergency-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .footer-links {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .nav-container {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .nav-link {
+                justify-content: center;
+            }
+            
+            .download-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .download-btn {
+                width: 100%;
+                max-width: 300px;
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .header {
+                padding: 15px;
+            }
+            
+            .logo h1 {
+                font-size: 22px;
+            }
+            
+            .system-info h2 {
+                font-size: 20px;
+            }
+            
+            .page-header h1 {
+                font-size: 28px;
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .safety-header {
+                flex-direction: column;
+                text-align: center;
+                gap: 20px;
+            }
+            
+            .safety-title h2 {
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Ocean Background -->
+    <div class="ocean-bg">
+        <div class="wave wave-1"></div>
+        <div class="wave wave-2"></div>
+        <div class="wave wave-3"></div>
+        <div class="bubble b1"></div>
+        <div class="bubble b2"></div>
+        <div class="bubble b3"></div>
+        <div class="bubble b4"></div>
+        <div class="bubble b5"></div>
+    </div>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo-area">
+                <div class="logo" onclick="window.location.href='home.html'">
+                    <i class="fas fa-water"></i>
+                    <div>
+                        <h1>INCOIS</h1>
+                        <p>Indian National Centre for Ocean Information Services</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="system-info">
+                <h2>Coastal Safety Guide</h2>
+                <p>Essential safety measures and emergency procedures</p>
+            </div>
+            
+            <div class="live-info">
+                <div class="time-display">
+                    <i class="fas fa-clock"></i>
+                    <span id="liveTime">--:--:--</span>
+                </div>
+                <div class="date-display" id="liveDate">-- --- ----</div>
+                <div class="status">
+                    <div class="status-dot active"></div>
+                    <span>Safety Active</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="radar-line"></div>
+    </header>
+
+    <!-- Navigation Bar -->
+    <nav class="page-nav">
+        <div class="nav-container">
+            <a href="home.html" class="nav-link">
+                <i class="fas fa-home"></i> Home
+            </a>
+            <a href="hazards.html" class="nav-link">
+                <i class="fas fa-exclamation-triangle"></i> Hazards
+            </a>
+            <a href="safety-rules.html" class="nav-link active">
+                <i class="fas fa-shield-alt"></i> Safety Guide
+            </a>
+            <a href="live-map.html" class="nav-link">
+                <i class="fas fa-map"></i> Live Map
+            </a>
+            <a href="report-incident.html" class="nav-link">
+                <i class="fas fa-flag"></i> Report
+            </a>
+            <a href="alerts.html" class="nav-link">
+                <i class="fas fa-bell"></i> Alerts
+            </a>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1><i class="fas fa-shield-alt"></i> Coastal Safety Guide</h1>
+            <p class="page-subtitle">Essential safety measures, emergency procedures, and guidelines for different ocean hazards</p>
+        </div>
+
+        <!-- Safety Sections -->
+        <section class="safety-sections">
+            <!-- Tsunami Safety -->
+            <div class="safety-section" id="tsunami">
+                <div class="safety-header">
+                    <div class="safety-icon">
+                        <i class="fas fa-wave-square pulse-animate"></i>
+                    </div>
+                    <div class="safety-title">
+                        <h2>Tsunami Safety</h2>
+                        <div class="risk-level critical">Critical Priority</div>
+                    </div>
+                </div>
+                
+                <div class="safety-body">
+                    <div class="safety-rules">
+                        <h3><i class="fas fa-list-check"></i> Safety Rules</h3>
+                        <ul class="rules-list">
+                            <li>Move immediately to higher ground (at least 30 meters above sea level)</li>
+                            <li>Do not wait for official warnings - natural signs are sufficient warning</li>
+                            <li>Stay away from beaches, rivers, and coastal areas</li>
+                            <li>Follow marked tsunami evacuation routes</li>
+                            <li>If you cannot reach higher ground, go to upper floors of concrete buildings</li>
+                            <li>Do not return until authorities declare it safe</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="emergency-rules">
+                        <h3><i class="fas fa-exclamation-triangle"></i> Emergency Actions</h3>
+                        <ul class="emergency-list">
+                            <li>If you feel strong earthquake shaking, expect tsunami</li>
+                            <li>If you see ocean water recede dramatically, tsunami is coming</li>
+                            <li>Listen for unusual roaring sound from ocean</li>
+                            <li>Help children, elderly, and disabled persons evacuate</li>
+                            <li>Take emergency kit with essential supplies</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cyclone Safety -->
+            <div class="safety-section" id="cyclone">
+                <div class="safety-header">
+                    <div class="safety-icon">
+                        <i class="fas fa-wind spin-animate"></i>
+                    </div>
+                    <div class="safety-title">
+                        <h2>Cyclone Safety</h2>
+                        <div class="risk-level critical">Critical Priority</div>
+                    </div>
+                </div>
+                
+                <div class="safety-body">
+                    <div class="safety-rules">
+                        <h3><i class="fas fa-list-check"></i> Safety Rules</h3>
+                        <ul class="rules-list">
+                            <li>Evacuate to designated cyclone shelters when advised</li>
+                            <li>Secure homes, windows, and outdoor objects</li>
+                            <li>Store adequate food, water, and medicine for 3-5 days</li>
+                            <li>Stay away from windows and glass doors during storm</li>
+                            <li>Keep emergency contact numbers handy</li>
+                            <li>Listen to weather updates from official sources</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="emergency-rules">
+                        <h3><i class="fas fa-exclamation-triangle"></i> Emergency Actions</h3>
+                        <ul class="emergency-list">
+                            <li>Turn off electricity and gas before evacuating</li>
+                            <li>Take important documents in waterproof bags</li>
+                            <li>Wear sturdy shoes and protective clothing</li>
+                            <li>Move to strongest part of building if cannot evacuate</li>
+                            <li>Do not go outside during eye of cyclone</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- High Waves Safety -->
+            <div class="safety-section" id="waves">
+                <div class="safety-header">
+                    <div class="safety-icon">
+                        <i class="fas fa-water wave-animate"></i>
+                    </div>
+                    <div class="safety-title">
+                        <h2>High Waves Safety</h2>
+                        <div class="risk-level high">High Priority</div>
+                    </div>
+                </div>
+                
+                <div class="safety-body">
+                    <div class="safety-rules">
+                        <h3><i class="fas fa-list-check"></i> Safety Rules</h3>
+                        <ul class="rules-list">
+                            <li>Avoid coastal areas during high wave warnings</li>
+                            <li>Secure boats, fishing equipment, and coastal property</li>
+                            <li>Do not venture into sea for swimming, fishing, or surfing</li>
+                            <li>Stay away from coastal cliffs and erosion-prone areas</li>
+                            <li>Follow evacuation orders if issued</li>
+                            <li>Monitor tide timings and wave forecasts</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="emergency-rules">
+                        <h3><i class="fas fa-exclamation-triangle"></i> Emergency Actions</h3>
+                        <ul class="emergency-list">
+                            <li>If caught in high waves, stay calm and float</li>
+                            <li>Do not fight the current - swim parallel to shore</li>
+                            <li>Signal for help if in distress</li>
+                            <li>Move to higher ground if waves approach shore</li>
+                            <li>Report missing persons immediately</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Storm Surge Safety -->
+            <div class="safety-section" id="storm">
+                <div class="safety-header">
+                    <div class="safety-icon">
+                        <i class="fas fa-tornado spin-animate"></i>
+                    </div>
+                    <div class="safety-title">
+                        <h2>Storm Surge Safety</h2>
+                        <div class="risk-level high">High Priority</div>
+                    </div>
+                </div>
+                
+                <div class="safety-body">
+                    <div class="safety-rules">
+                        <h3><i class="fas fa-list-check"></i> Safety Rules</h3>
+                        <ul class="rules-list">
+                            <li>Evacuate low-lying coastal areas immediately</li>
+                            <li>Move to higher ground or upper floors of buildings</li>
+                            <li>Do not drive through floodwaters</li>
+                            <li>Secure property and move valuables to higher levels</li>
+                            <li>Follow official evacuation orders without delay</li>
+                            <li>Stay informed about tide levels and storm tracks</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="emergency-rules">
+                        <h3><i class="fas fa-exclamation-triangle"></i> Emergency Actions</h3>
+                        <ul class="emergency-list">
+                            <li>If trapped, move to highest point and signal for help</li>
+                            <li>Avoid walking through moving water above ankle depth</li>
+                            <li>Turn off electricity at main switch before floodwaters enter</li>
+                            <li>Do not touch electrical equipment if wet</li>
+                            <li>Watch for downed power lines</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Safety Tips -->
+            <div class="safety-tips">
+                <h3><i class="fas fa-lightbulb"></i> General Safety Tips</h3>
+                <div class="tips-grid">
+                    <div class="tip-card">
+                        <i class="fas fa-phone-volume"></i>
+                        <h4>Emergency Contacts</h4>
+                        <p>Save emergency numbers in your phone and keep written copies</p>
+                    </div>
+                    
+                    <div class="tip-card">
+                        <i class="fas fa-kit-medical"></i>
+                        <h4>Emergency Kit</h4>
+                        <p>Prepare kit with water, food, medicine, flashlight, and documents</p>
+                    </div>
+                    
+                    <div class="tip-card">
+                        <i class="fas fa-map-signs"></i>
+                        <h4>Know Your Route</h4>
+                        <p>Familiarize yourself with evacuation routes and shelters</p>
+                    </div>
+                    
+                    <div class="tip-card">
+                        <i class="fas fa-bell"></i>
+                        <h4>Stay Informed</h4>
+                        <p>Monitor official weather alerts and warnings regularly</p>
+                    </div>
+                    
+                    <div class="tip-card">
+                        <i class="fas fa-handshake"></i>
+                        <h4>Community Help</h4>
+                        <p>Assist neighbors, especially elderly and disabled persons</p>
+                    </div>
+                    
+                    <div class="tip-card">
+                        <i class="fas fa-download"></i>
+                        <h4>Download Guides</h4>
+                        <p>Keep safety guides downloaded for offline access</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Download Section -->
+        <section class="download-section">
+            <h2><i class="fas fa-download"></i> Download Safety Resources</h2>
+            <p>Download these essential safety guides for offline access. Keep them handy in your mobile phone and print copies for your home and workplace.</p>
+            
+            <div class="download-buttons">
+                <a href="#" class="download-btn pdf" onclick="downloadPDF()">
+                    <i class="fas fa-file-pdf"></i>
+                    <span>Download PDF Guide</span>
+                </a>
+                
+                <a href="#" class="download-btn guide" onclick="downloadGuide()">
+                    <i class="fas fa-book"></i>
+                    <span>Complete Safety Handbook</span>
+                </a>
+                
+                <a href="#" class="download-btn" onclick="downloadChecklist()">
+                    <i class="fas fa-clipboard-check"></i>
+                    <span>Emergency Checklist</span>
+                </a>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer Area -->
+    <footer class="footer-area">
+        <!-- Emergency Panel -->
+        <div class="emergency-panel">
+            <div class="emergency-header">
+                <i class="fas fa-exclamation-triangle blink"></i>
+                <h3>Emergency Information</h3>
+                <button class="emergency-call" onclick="callEmergency()">
+                    <i class="fas fa-phone"></i> Emergency Call
+                </button>
+            </div>
+            
+            <div class="emergency-content">
+                <div class="emergency-contacts">
+                    <h4><i class="fas fa-phone-volume"></i> Emergency Contacts</h4>
+                    <ul>
+                        <li>
+                            NDRF: 
+                            <button onclick="callNumber('1070')">1070</button>
+                        </li>
+                        <li>
+                            Coastal Helpline: 
+                            <button onclick="callNumber('1091')">1091</button>
+                        </li>
+                        <li>
+                            INCOIS Emergency: 
+                            <button onclick="callNumber('+91-891-2500100')">+91-891-2500100</button>
+                        </li>
+                    </ul>
+                </div>
+                
+                <div class="safety-info">
+                    <h4><i class="fas fa-info-circle"></i> Safety Instructions</h4>
+                    <p>Follow official evacuation orders during emergencies. Move to higher ground for tsunami warnings.</p>
+                    <button onclick="window.location.href='#download'">
+                        <i class="fas fa-download"></i> Download Safety Guide
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="main-footer">
+            <div class="footer-content">
+                <div class="footer-logo" onclick="window.location.href='home.html'">
+                    <i class="fas fa-water"></i>
+                    <span>INCOIS</span>
+                </div>
+                
+                <div class="footer-info">
+                    <p>&copy; 2023 INCOIS - Indian National Centre for Ocean Information Services</p>
+                    <p>Ministry of Earth Sciences, Government of India</p>
+                    <p class="version">Safety Guide System | Version 2.4.1</p>
+                </div>
+                
+                <div class="footer-links">
+                    <a href="home.html">Home</a>
+                    <a href="hazards.html">Hazards</a>
+                    <a href="safety-rules.html">Safety</a>
+                    <a href="live-map.html">Live Map</a>
+                    <a href="contact.html">Contact</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Alert Modal -->
+    <div class="alert-overlay" id="alertModal">
+        <div class="alert-box">
+            <h4 id="alertTitle"></h4>
+            <p id="alertMessage"></p>
+            <button onclick="closeAlert()">OK</button>
+        </div>
+    </div>
+
+    <script>
+        // Safety Guide Page JavaScript
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Safety Guide page loaded');
+            
+            // Set up real-time clock
+            updateClock();
+            setInterval(updateClock, 1000);
+            
+            // Initialize safety data
+            initializeSafetyData();
+            
+            // Add click handlers to safety sections
+            document.querySelectorAll('.safety-section').forEach(section => {
+                section.addEventListener('click', function(e) {
+                    if (!e.target.closest('button') && !e.target.closest('a')) {
+                        this.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }
+                });
+            });
+        });
+
+        // Update real-time clock
+        function updateClock() {
+            const now = new Date();
+            
+            // Format time
+            const timeString = now.toLocaleTimeString('en-IN', {
+                hour12: false,
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+            
+            // Format date
+            const dateString = now.toLocaleDateString('en-IN', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+            
+            // Update display
+            document.getElementById('liveTime').textContent = timeString;
+            document.getElementById('liveDate').textContent = dateString;
+        }
+
+        // Initialize safety data
+        function initializeSafetyData() {
+            window.safetyData = {
+                tsunami: {
+                    title: 'Tsunami Safety',
+                    priority: 'critical',
+                    lastUpdated: '2023-12-01'
+                },
+                cyclone: {
+                    title: 'Cyclone Safety',
+                    priority: 'critical',
+                    lastUpdated: '2023-11-15'
+                },
+                waves: {
+                    title: 'High Waves Safety',
+                    priority: 'high',
+                    lastUpdated: '2023-10-20'
+                },
+                storm: {
+                    title: 'Storm Surge Safety',
+                    priority: 'high',
+                    lastUpdated: '2023-09-30'
+                }
+            };
+        }
+
+        // Download PDF guide
+        function downloadPDF() {
+            showAlert('Download Started', 'Coastal Safety Guide PDF is downloading...');
+            
+            // Simulate download
+            setTimeout(() => {
+                showAlert('Download Complete', 'Safety Guide PDF has been downloaded successfully.');
+            }, 1500);
+        }
+
+        // Download complete guide
+        function downloadGuide() {
+            showAlert('Download Started', 'Complete Safety Handbook is downloading...');
+            
+            // Simulate download
+            setTimeout(() => {
+                showAlert('Download Complete', 'Safety Handbook has been downloaded successfully.');
+            }, 2000);
+        }
+
+        // Download checklist
+        function downloadChecklist() {
+            showAlert('Download Started', 'Emergency Checklist is downloading...');
+            
+            // Simulate download
+            setTimeout(() => {
+                showAlert('Download Complete', 'Emergency Checklist has been downloaded successfully.');
+            }, 1000);
+        }
+
+        // Emergency call functions
+        function callEmergency() {
+            // In real implementation: window.location.href = 'tel:108';
+            showAlert('Emergency Call', 'Dialing emergency services (108)...');
+        }
+
+        function callNumber(number) {
+            // In real implementation: window.location.href = `tel:${number}`;
+            showAlert(`Calling ${number}`, `Connecting to emergency service: ${number}`);
+        }
+
+        // Show alert message
+        function showAlert(title, message) {
+            const alertTitle = document.getElementById('alertTitle');
+            const alertMessage = document.getElementById('alertMessage');
+            
+            alertTitle.textContent = title;
+            alertMessage.textContent = message;
+            document.getElementById('alertModal').style.display = 'flex';
+            
+            setTimeout(() => {
+                closeAlert();
+            }, 3000);
+        }
+
+        // Close alert
+        function closeAlert() {
+            document.getElementById('alertModal').style.display = 'none';
+        }
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeAlert();
+            }
+            
+            // Ctrl/Cmd + P to print
+            if ((e.ctrlKey || e.metaKey) && e.key === 'p') {
+                e.preventDefault();
+                window.print();
+            }
+            
+            // Ctrl/Cmd + S to save
+            if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+                e.preventDefault();
+                downloadPDF();
+            }
+        });
+
+        // Print safety guide
+        function printSafetyGuide() {
+            window.print();
+        }
+
+        // Share safety guide
+        function shareSafetyGuide() {
+            if (navigator.share) {
+                navigator.share({
+                    title: 'INCOIS Coastal Safety Guide',
+                    text: 'Essential coastal safety guidelines from INCOIS',
+                    url: window.location.href
+                });
+            } else {
+                showAlert('Share', 'Copy the URL to share this safety guide.');
+            }
+        }
+
+        console.log('Safety Guide page initialized successfully');
+    </script>
+</body>
+</html>

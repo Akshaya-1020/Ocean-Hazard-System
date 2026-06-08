@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>INCOIS Officer Dashboard | Disaster Management System</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css">
+</head>
+<body>
+    <!-- Login Screen -->
+    <div id="loginScreen" class="login-screen">
+        <div class="login-container">
+            <div class="login-header">
+                <div class="logo">
+                    <i class="fas fa-water"></i>
+                    <h1>INCOIS</h1>
+                </div>
+                <h2>Officer Command Dashboard</h2>
+                <p class="tagline">Transforming Crowdsourced Chaos into Trusted Intelligence</p>
+            </div>
+            <div class="login-form">
+                <div class="form-group">
+                    <label><i class="fas fa-id-badge"></i> Officer ID</label>
+                    <input type="text" id="officerId" placeholder="Enter your officer ID">
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-key"></i> Password</label>
+                    <input type="password" id="password" placeholder="Enter your password">
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-building"></i> Department</label>
+                    <select id="department">
+                        <option value="">Select Department</option>
+                        <option value="INCOIS">INCOIS - Ocean State Forecast</option>
+                        <option value="NDMA">NDMA - Disaster Management</option>
+                        <option value="IMD">IMD - Meteorology</option>
+                        <option value="COAST_GUARD">Indian Coast Guard</option>
+                    </select>
+                </div>
+                <button id="loginBtn" class="btn-login"><i class="fas fa-sign-in-alt"></i> Access Secure Dashboard</button>
+                <div class="security-notice">
+                    <i class="fas fa-shield-alt"></i>
+                    <span>This system is restricted to authorized personnel only</span>
+                </div>
+            </div>
+            <div class="login-footer">
+                <p>Indian National Centre for Ocean Information Services</p>
+                <p class="version">Dashboard v2.1 | Secure Access Portal</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Dashboard -->
+    <div id="dashboard" class="dashboard-container">
+        <!-- Header -->
+        <header class="dashboard-header">
+            <div class="header-left">
+                <div class="dashboard-logo">
+                    <i class="fas fa-water"></i>
+                    <div>
+                        <h1>INCOIS Command Center</h1>
+                        <p class="subtitle">Ocean Hazard Management System</p>
+                    </div>
+                </div>
+                <div class="current-time"><i class="fas fa-clock"></i><span id="currentDateTime">Loading...</span></div>
+                <div class="system-status">
+                    <div class="status-indicator"><span class="status-dot live"></span><span>SYSTEM LIVE</span></div>
+                    <div class="last-update"><i class="fas fa-sync-alt"></i><span>Last update: <span id="lastUpdateTime">Just now</span></span></div>
+                </div>
+            </div>
+            <div class="header-center">
+                <div class="live-alert"><i class="fas fa-exclamation-triangle"></i><span>Active Hazards: <strong id="activeHazardsCount">0</strong></span></div>
+            </div>
+            <div class="header-right">
+                <div class="user-profile">
+                    <div class="profile-info">
+                        <i class="fas fa-user-circle"></i>
+                        <div><span class="officer-name" id="currentOfficerName">Loading...</span><span class="officer-dept" id="currentOfficerDept">INCOIS</span></div>
+                    </div>
+                    <button class="btn-logout" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</button>
+                </div>
+                <div class="alert-counter"><i class="fas fa-bullhorn"></i><span>Alerts Sent: <strong id="totalAlertsSent">0</strong></span></div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="dashboard-main">
+            <!-- Left Panel: Incident Queue -->
+            <section class="panel left-panel">
+                <div class="panel-header">
+                    <h2><i class="fas fa-tasks"></i> Incident Queue <span class="badge" id="queueCount">0</span></h2>
+                    <div class="panel-controls">
+                        <div class="filter-controls">
+                            <select id="filterPriority"><option value="all">All Priorities</option><option value="critical">Critical Only</option><option value="high">High Priority</option><option value="medium">Medium Priority</option></select>
+                            <select id="filterStatus"><option value="all">All Status</option><option value="pending">Pending</option><option value="verified">Verified</option><option value="dismissed">Dismissed</option></select>
+                        </div>
+                        <button class="btn-refresh" id="refreshQueueBtn"><i class="fas fa-sync-alt"></i></button>
+                    </div>
+                </div>
+                <div class="search-box"><input type="text" id="searchIncidents" placeholder="Search incidents by type, location..."><i class="fas fa-search"></i></div>
+                <div class="queue-stats">
+                    <div class="stat-card pending"><i class="fas fa-clock"></i><div><span class="stat-count" id="pendingCount">0</span><span class="stat-label">Pending</span></div></div>
+                    <div class="stat-card verifying"><i class="fas fa-search"></i><div><span class="stat-count" id="verifyingCount">0</span><span class="stat-label">Verifying</span></div></div>
+                    <div class="stat-card verified"><i class="fas fa-check-circle"></i><div><span class="stat-count" id="verifiedCount">0</span><span class="stat-label">Verified</span></div></div>
+                </div>
+                <div class="incident-list-container"><div class="incident-list" id="incidentList"></div></div>
+                <div class="queue-footer"><div class="auto-refresh"><i class="fas fa-redo"></i><span>Auto-refresh: <strong>30s</strong></span></div><div class="total-reports">Total Reports: <strong id="totalReportsCount">0</strong></div></div>
+            </section>
+
+            <!-- Center Panel: Live Map -->
+            <section class="panel center-panel">
+                <div class="panel-header">
+                    <h2><i class="fas fa-map-marked-alt"></i> Live Hazard Map</h2>
+                    <div class="map-controls">
+                        <div class="control-group"><span class="control-label">View:</span><div class="control-buttons"><button class="map-control-btn active" data-view="all">All</button><button class="map-control-btn" data-view="verified">Verified</button><button class="map-control-btn" data-view="heatmap">Heatmap</button></div></div>
+                        <div class="control-group"><span class="control-label">Layers:</span><div class="layer-toggles"><label class="toggle-switch"><input type="checkbox" id="toggleCitizenReports" checked><span class="toggle-slider"></span><span class="toggle-label">Citizen Reports</span></label><label class="toggle-switch"><input type="checkbox" id="toggleSocialMedia" checked><span class="toggle-slider"></span><span class="toggle-label">Social Media</span></label><label class="toggle-switch"><input type="checkbox" id="toggleSatellite"><span class="toggle-slider"></span><span class="toggle-label">Satellite View</span></label></div></div>
+                    </div>
+                </div>
+                <div class="map-container"><div id="map"></div><div class="map-overlay-controls"><button class="btn-overlay" id="zoomIndiaBtn"><i class="fas fa-globe-asia"></i> View All India</button><button class="btn-overlay" id="zoomHotspotsBtn"><i class="fas fa-fire"></i> Hotspots</button><button class="btn-overlay" id="clearMapBtn"><i class="fas fa-times"></i> Clear</button></div><div class="map-legend"><div class="legend-title">Map Legend</div><div class="legend-items"><div class="legend-item"><span class="legend-icon unverified"></span><span>Unverified Report</span></div><div class="legend-item"><span class="legend-icon verified"></span><span>Verified Hazard</span></div><div class="legend-item"><span class="legend-icon critical"></span><span>Critical Priority</span></div><div class="legend-item"><span class="legend-icon hotspot"></span><span>Hotspot Area</span></div><div class="legend-item"><span class="legend-icon social"></span><span>Social Media Activity</span></div></div></div></div>
+            </section>
+
+            <!-- Right Panel: Verification -->
+            <section class="panel right-panel">
+                <div class="panel-header">
+                    <h2><i class="fas fa-clipboard-check"></i> Verification Panel</h2>
+                    <div class="verification-status"><span class="status-label">Current Status:</span><span class="status-value pending" id="verificationStatus">No Selection</span></div>
+                </div>
+                <div class="verification-container">
+                    <div class="selected-incident-header" id="selectedIncidentHeader"><div class="no-selection"><i class="fas fa-mouse-pointer"></i><h3>Select an incident from the queue</h3><p>Click on any incident in the queue to begin verification process</p></div></div>
+                    <div class="verification-section evidence-section"><div class="section-header"><h3><i class="fas fa-camera"></i> Citizen Evidence</h3><span class="section-badge" id="evidenceScore">Not Scored</span></div><div class="evidence-content"><div class="photo-container"><div class="photo-placeholder" id="photoPlaceholder"><i class="fas fa-image"></i><p>No photo available</p></div><img id="citizenPhoto" class="hidden" alt="Citizen Evidence Photo"></div><div class="evidence-details"><div class="detail-row"><i class="fas fa-map-marker-alt"></i><div><span class="detail-label">GPS Coordinates</span><span class="detail-value" id="evidenceGps">Not available</span></div></div><div class="detail-row"><i class="fas fa-clock"></i><div><span class="detail-label">Report Time</span><span class="detail-value" id="evidenceTime">-</span></div></div><div class="detail-row"><i class="fas fa-user-circle"></i><div><span class="detail-label">Reporter</span><span class="detail-value" id="evidenceReporter">Anonymous</span></div></div><div class="detail-row"><i class="fas fa-mobile-alt"></i><div><span class="detail-label">Device Info</span><span class="detail-value" id="evidenceDevice">Mobile Device</span></div></div></div></div></div>
+                    <div class="verification-section ai-section"><div class="section-header"><h3><i class="fas fa-robot"></i> AI Analysis</h3><span class="section-badge ai-score" id="aiScore">0%</span></div><div class="ai-content"><div class="ai-predictions"><div class="prediction-card"><span class="prediction-label">Predicted Hazard</span><span class="prediction-value" id="aiHazardType">-</span></div><div class="prediction-card"><span class="prediction-label">Confidence Level</span><div class="confidence-meter"><div class="confidence-fill" id="confidenceFill" style="width:0%"></div></div><span class="confidence-value" id="aiConfidenceValue">0%</span></div></div><div class="ai-insights"><h4><i class="fas fa-lightbulb"></i> AI Insights</h4><p id="aiInsightsText">Select an incident to view AI-powered analysis and recommendations.</p></div></div></div>
+                    <div class="verification-section social-section"><div class="section-header"><h3><i class="fas fa-hashtag"></i> Social Media Intelligence</h3><span class="section-badge social-activity" id="socialActivity">Low</span></div><div class="social-content"><div class="social-metrics"><div class="metric-card"><i class="fas fa-retweet"></i><div><span class="metric-value" id="postCount">0</span><span class="metric-label">Related Posts</span></div></div><div class="metric-card"><i class="fas fa-chart-line"></i><div><span class="metric-value" id="trendingScore">0</span><span class="metric-label">Trending Score</span></div></div><div class="metric-card"><i class="fas fa-exclamation-circle"></i><div><span class="metric-value" id="urgencyLevel">Low</span><span class="metric-label">Urgency Level</span></div></div></div><div class="social-feed" id="socialFeed"><div class="no-posts"><i class="fas fa-comment-slash"></i><p>No social media activity detected for this location</p></div></div></div></div>
+                    <div class="verification-section integrity-section"><div class="section-header"><h3><i class="fas fa-shield-check"></i> Data Integrity Validation</h3></div><div class="integrity-checks"><div class="check-item success" id="gpsCheck"><i class="fas fa-check-circle"></i><span>GPS Location Verified</span></div><div class="check-item warning" id="timestampCheck"><i class="fas fa-exclamation-triangle"></i><span>Timestamp Validation</span></div><div class="check-item pending" id="freshnessCheck"><i class="fas fa-clock"></i><span>Report Freshness</span></div><div class="check-item danger" id="spoofingCheck"><i class="fas fa-ban"></i><span>Anti-Spoofing Check</span></div></div></div>
+                    <div class="verification-section action-section"><div class="section-header"><h3><i class="fas fa-bullhorn"></i> Official Actions</h3></div><div class="action-controls"><button class="btn-action btn-verify" id="verifyHazardBtn"><i class="fas fa-check-double"></i><span>Verify Hazard</span><small>Mark as confirmed</small></button><button class="btn-action btn-alert" id="sendAlertBtn"><i class="fas fa-broadcast-tower"></i><span>Send Public Alert</span><small>Multi-channel broadcast</small></button><button class="btn-action btn-dismiss" id="dismissReportBtn"><i class="fas fa-times-circle"></i><span>Dismiss Report</span><small>Mark as false</small></button><button class="btn-action btn-escalate" id="escalateBtn"><i class="fas fa-arrow-up"></i><span>Escalate to NDMA</span><small>High priority cases</small></button></div><div class="alert-preview hidden" id="alertPreview"><h4><i class="fas fa-eye"></i> Alert Preview</h4><div class="preview-content" id="alertPreviewContent"><p>INCOIS Alert: High Waves detected near Chennai coast. Avoid shoreline activities.</p></div><div class="preview-channels"><span class="channel-tag"><i class="fas fa-sms"></i> SMS</span><span class="channel-tag"><i class="fab fa-whatsapp"></i> WhatsApp</span><span class="channel-tag"><i class="fas fa-bell"></i> Push</span><span class="channel-tag"><i class="fas fa-tv"></i> Media</span></div></div></div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="dashboard-footer">
+            <div class="footer-left"><div class="audit-log"><i class="fas fa-history"></i><span>Last Action: <span id="lastAction">No actions yet</span></span></div><div class="system-info"><i class="fas fa-server"></i><span>System Uptime: <span id="systemUptime">100%</span></span></div></div>
+            <div class="footer-center"><p>© 2024 INCOIS - Indian National Centre for Ocean Information Services</p><p class="footer-links"><a href="#"><i class="fas fa-book"></i> Documentation</a> | <a href="#"><i class="fas fa-phone-alt"></i> Emergency Contact</a> | <a href="#"><i class="fas fa-shield-alt"></i> Security Policy</a></p></div>
+            <div class="footer-right"><div class="response-time"><i class="fas fa-stopwatch"></i><span>Avg. Response: <span id="avgResponseTime">--</span></span></div><div class="data-source"><i class="fas fa-database"></i><span>Live Data: <span id="dataSourceStatus">Connected</span></span></div></div>
+        </footer>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,1382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Active Alerts | INCOIS</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+:root {
+    --primary-blue: #0c2461;
+    --secondary-blue: #1e3799;
+    --accent-blue: #3498db;
+    --success-green: #27ae60;
+    --warning-orange: #f39c12;
+    --danger-red: #e74c3c;
+    --critical-red: #c0392b;
+    --dark-gray: #2c3e50;
+    --medium-gray: #7f8c8d;
+    --light-gray: #ecf0f1;
+    --background: #f8f9fa;
+    --panel-bg: #ffffff;
+    --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.15);
+    --border-radius: 12px;
+    --transition: all 0.3s ease;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, var(--primary-blue) 0%, var(--secondary-blue) 100%);
+    color: var(--dark-gray);
+    min-height: 100vh;
+    padding: 20px;
+    animation: gradientBG 20s ease infinite;
+    background-size: 400% 400%;
+}
+
+@keyframes gradientBG {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    animation: fadeIn 0.8s ease-out;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Header */
+.page-header {
+    text-align: center;
+    margin-bottom: 40px;
+    padding: 30px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: var(--border-radius);
+    backdrop-filter: blur(10px);
+    box-shadow: var(--shadow);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.page-header h1 {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    font-size: 42px;
+    color: white;
+    margin-bottom: 10px;
+    font-weight: 700;
+}
+
+.page-header h1 i {
+    color: var(--accent-blue);
+    animation: bellRing 3s ease-in-out infinite;
+}
+
+@keyframes bellRing {
+    0%, 100% { transform: rotate(0); }
+    5%, 15% { transform: rotate(15deg); }
+    10%, 20% { transform: rotate(-15deg); }
+    25% { transform: rotate(0); }
+}
+
+.page-header p {
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 18px;
+    max-width: 600px;
+    margin: 0 auto;
+    line-height: 1.6;
+}
+
+/* Controls Section */
+.controls-section {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    flex-wrap: wrap;
+    gap: 20px;
+    padding: 20px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: var(--border-radius);
+    backdrop-filter: blur(10px);
+}
+
+.search-container {
+    flex: 1;
+    min-width: 300px;
+    position: relative;
+}
+
+.search-container input {
+    width: 100%;
+    padding: 15px 20px 15px 50px;
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    border-radius: var(--border-radius);
+    background: rgba(255, 255, 255, 0.15);
+    color: white;
+    font-size: 16px;
+    transition: var(--transition);
+}
+
+.search-container input:focus {
+    outline: none;
+    border-color: var(--accent-blue);
+    box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.3);
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.search-container input::placeholder {
+    color: rgba(255, 255, 255, 0.7);
+}
+
+.search-container i {
+    position: absolute;
+    left: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 18px;
+}
+
+.filter-controls {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.filter-btn {
+    padding: 12px 20px;
+    background: rgba(255, 255, 255, 0.15);
+    border: 2px solid transparent;
+    border-radius: var(--border-radius);
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.filter-btn:hover {
+    background: rgba(255, 255, 255, 0.25);
+    transform: translateY(-3px);
+}
+
+.filter-btn.active {
+    background: var(--accent-blue);
+    box-shadow: 0 5px 15px rgba(52, 152, 219, 0.4);
+}
+
+.alert-stats {
+    display: flex;
+    gap: 25px;
+    flex-wrap: wrap;
+}
+
+.stat-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: white;
+}
+
+.stat-value {
+    font-size: 24px;
+    font-weight: 700;
+}
+
+.stat-label {
+    font-size: 14px;
+    opacity: 0.9;
+}
+
+/* Alerts Grid */
+.alerts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    gap: 25px;
+    margin-bottom: 50px;
+}
+
+.alert-card {
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: var(--border-radius);
+    overflow: hidden;
+    box-shadow: var(--shadow-lg);
+    transition: var(--transition);
+    animation: slideUp 0.5s ease-out;
+    animation-fill-mode: both;
+    cursor: pointer;
+    border-top: 4px solid;
+    position: relative;
+}
+
+.alert-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+}
+
+.alert-card.critical {
+    border-top-color: var(--critical-red);
+    animation-delay: 0.1s;
+}
+
+.alert-card.high {
+    border-top-color: var(--danger-red);
+    animation-delay: 0.2s;
+}
+
+.alert-card.medium {
+    border-top-color: var(--warning-orange);
+    animation-delay: 0.3s;
+}
+
+.alert-card.low {
+    border-top-color: var(--accent-blue);
+    animation-delay: 0.4s;
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.alert-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, transparent 30%, rgba(255,255,255,0.1) 100%);
+    pointer-events: none;
+}
+
+.alert-header {
+    padding: 25px;
+    border-bottom: 1px solid var(--light-gray);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    position: relative;
+}
+
+.alert-type {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.alert-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    color: white;
+}
+
+.critical .alert-icon { background: var(--critical-red); }
+.high .alert-icon { background: var(--danger-red); }
+.medium .alert-icon { background: var(--warning-orange); }
+.low .alert-icon { background: var(--accent-blue); }
+
+.alert-title h3 {
+    font-size: 20px;
+    color: var(--dark-gray);
+    margin-bottom: 5px;
+}
+
+.alert-subtitle {
+    font-size: 14px;
+    color: var(--medium-gray);
+}
+
+.alert-badge {
+    padding: 6px 15px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.critical .alert-badge { background: rgba(192, 57, 43, 0.1); color: var(--critical-red); }
+.high .alert-badge { background: rgba(231, 76, 60, 0.1); color: var(--danger-red); }
+.medium .alert-badge { background: rgba(243, 156, 18, 0.1); color: var(--warning-orange); }
+.low .alert-badge { background: rgba(52, 152, 219, 0.1); color: var(--accent-blue); }
+
+.alert-content {
+    padding: 25px;
+}
+
+.alert-details {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.detail-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.detail-item i {
+    color: var(--accent-blue);
+    width: 20px;
+}
+
+.detail-label {
+    font-size: 13px;
+    color: var(--medium-gray);
+    display: block;
+}
+
+.detail-value {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--dark-gray);
+}
+
+.alert-description {
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--dark-gray);
+    margin-bottom: 20px;
+    padding: 15px;
+    background: var(--light-gray);
+    border-radius: 8px;
+}
+
+.alert-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.btn-action {
+    flex: 1;
+    padding: 12px;
+    border: none;
+    border-radius: var(--border-radius);
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 14px;
+}
+
+.btn-acknowledge {
+    background: var(--success-green);
+    color: white;
+}
+
+.btn-details {
+    background: var(--accent-blue);
+    color: white;
+}
+
+.btn-action:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+}
+
+.btn-action:active {
+    transform: translateY(-1px);
+}
+
+.alert-footer {
+    padding: 15px 25px;
+    background: rgba(0,0,0,0.02);
+    border-top: 1px solid var(--light-gray);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    color: var(--medium-gray);
+}
+
+.time-ago {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+/* Empty State */
+.empty-state {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 60px 20px;
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow);
+}
+
+.empty-state i {
+    font-size: 64px;
+    color: var(--accent-blue);
+    margin-bottom: 20px;
+    opacity: 0.7;
+}
+
+.empty-state h3 {
+    color: var(--dark-gray);
+    margin-bottom: 10px;
+    font-size: 24px;
+}
+
+.empty-state p {
+    color: var(--medium-gray);
+    max-width: 400px;
+    margin: 0 auto 30px;
+    line-height: 1.6;
+}
+
+.btn-refresh {
+    padding: 12px 30px;
+    background: var(--accent-blue);
+    color: white;
+    border: none;
+    border-radius: var(--border-radius);
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.btn-refresh:hover {
+    background: var(--secondary-blue);
+    transform: translateY(-3px);
+}
+
+/* Back Button */
+.back-button {
+    display: flex;
+    justify-content: center;
+    margin-top: 40px;
+}
+
+.back-button a {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 32px;
+    background: linear-gradient(135deg, var(--accent-blue) 0%, var(--secondary-blue) 100%);
+    color: white;
+    text-decoration: none;
+    border-radius: var(--border-radius);
+    font-weight: 600;
+    font-size: 16px;
+    transition: var(--transition);
+    box-shadow: var(--shadow);
+}
+
+.back-button a:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(52, 152, 219, 0.4);
+}
+
+.back-button a i {
+    transition: transform 0.3s ease;
+}
+
+.back-button a:hover i {
+    transform: translateX(-5px);
+}
+
+/* Critical Alert Animation */
+.alert-card.critical {
+    position: relative;
+    overflow: hidden;
+}
+
+.alert-card.critical::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+    animation: criticalShimmer 3s infinite;
+}
+
+@keyframes criticalShimmer {
+    0% { left: -100%; }
+    100% { left: 100%; }
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .container {
+        padding: 10px;
+    }
+    
+    .page-header h1 {
+        font-size: 32px;
+    }
+    
+    .controls-section {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    
+    .search-container {
+        min-width: 100%;
+    }
+    
+    .alerts-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .alert-details {
+        grid-template-columns: 1fr;
+    }
+    
+    .alert-actions {
+        flex-direction: column;
+    }
+}
+
+/* Loading Animation */
+.loading {
+    display: none;
+    text-align: center;
+    padding: 40px;
+    grid-column: 1 / -1;
+}
+
+.loading-spinner {
+    width: 50px;
+    height: 50px;
+    border: 5px solid rgba(255,255,255,0.3);
+    border-radius: 50%;
+    border-top-color: var(--accent-blue);
+    animation: spin 1s linear infinite;
+    margin: 0 auto 20px;
+}
+
+@keyframes spin {
+    100% { transform: rotate(360deg); }
+}
+
+/* Notification Toast */
+.toast {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    padding: 15px 25px;
+    background: var(--success-green);
+    color: white;
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow-lg);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    z-index: 1000;
+    transform: translateY(100px);
+    opacity: 0;
+    transition: transform 0.5s ease, opacity 0.5s ease;
+}
+
+.toast.show {
+    transform: translateY(0);
+    opacity: 1;
+}
+
+.toast i {
+    font-size: 20px;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+    <!-- Page Header -->
+    <div class="page-header">
+        <h1><i class="fas fa-bell"></i> Active Alerts</h1>
+        <p>Real-time monitoring of coastal hazards and emergency notifications</p>
+    </div>
+
+    <!-- Controls Section -->
+    <div class="controls-section">
+        <div class="search-container">
+            <i class="fas fa-search"></i>
+            <input type="text" id="searchAlerts" placeholder="Search alerts by location, type, or keyword...">
+        </div>
+        
+        <div class="filter-controls">
+            <button class="filter-btn active" data-filter="all">
+                <i class="fas fa-layer-group"></i> All Alerts
+            </button>
+            <button class="filter-btn" data-filter="critical">
+                <i class="fas fa-exclamation-circle"></i> Critical
+            </button>
+            <button class="filter-btn" data-filter="high">
+                <i class="fas fa-exclamation-triangle"></i> High
+            </button>
+            <button class="filter-btn" data-filter="medium">
+                <i class="fas fa-info-circle"></i> Medium
+            </button>
+        </div>
+        
+        <div class="alert-stats">
+            <div class="stat-item">
+                <span class="stat-value" id="totalAlerts">8</span>
+                <span class="stat-label">Total Alerts</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-value" id="activeAlerts">5</span>
+                <span class="stat-label">Active</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-value" id="criticalAlerts">2</span>
+                <span class="stat-label">Critical</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alerts Grid -->
+    <div class="alerts-grid" id="alertsContainer">
+        <!-- Critical Alert 1 -->
+        <div class="alert-card critical" data-category="critical">
+            <div class="alert-header">
+                <div class="alert-type">
+                    <div class="alert-icon">
+                        <i class="fas fa-water"></i>
+                    </div>
+                    <div class="alert-title">
+                        <h3>Tsunami Warning</h3>
+                        <div class="alert-subtitle">Emergency Evacuation</div>
+                    </div>
+                </div>
+                <div class="alert-badge">Critical</div>
+            </div>
+            
+            <div class="alert-content">
+                <div class="alert-details">
+                    <div class="detail-item">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <div>
+                            <span class="detail-label">Region</span>
+                            <span class="detail-value">Kerala Coast</span>
+                        </div>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-ruler-horizontal"></i>
+                        <div>
+                            <span class="detail-label">Wave Height</span>
+                            <span class="detail-value">3.5-4.2 meters</span>
+                        </div>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-clock"></i>
+                        <div>
+                            <span class="detail-label">ETA</span>
+                            <span class="detail-value">45-60 minutes</span>
+                        </div>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-satellite"></i>
+                        <div>
+                            <span class="detail-label">Source</span>
+                            <span class="detail-value">Buoy Network</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="alert-description">
+                    <strong>Immediate action required:</strong> Seismic activity detected in the Indian Ocean. Immediate evacuation of coastal areas up to 1km inland is advised. Follow emergency evacuation routes.
+                </div>
+                
+                <div class="alert-actions">
+                    <button class="btn-action btn-acknowledge">
+                        <i class="fas fa-check-circle"></i> Acknowledge
+                    </button>
+                    <button class="btn-action btn-details">
+                        <i class="fas fa-external-link-alt"></i> View Details
+                    </button>
+                </div>
+            </div>
+            
+            <div class="alert-footer">
+                <div class="time-ago">
+                    <i class="far fa-clock"></i>
+                    <span>Issued 12 minutes ago</span>
+                </div>
+                <div class="alert-id">ID: TSU-2023-0482</div>
+            </div>
+        </div>
+
+        <!-- High Alert 1 -->
+        <div class="alert-card high" data-category="high">
+            <div class="alert-header">
+                <div class="alert-type">
+                    <div class="alert-icon">
+                        <i class="fas fa-wind"></i>
+                    </div>
+                    <div class="alert-title">
+                        <h3>Cyclone Alert</h3>
+                        <div class="alert-subtitle">Severe Weather</div>
+                    </div>
+                </div>
+                <div class="alert-badge">High</div>
+            </div>
+            
+            <div class="alert-content">
+                <div class="alert-details">
+                    <div class="detail-item">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <div>
+                            <span class="detail-label">Region</span>
+                            <span class="detail-value">Bay of Bengal</span>
+                        </div>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-tachometer-alt"></i>
+                        <div>
+                            <span class="detail-label">Wind Speed</span>
+                            <span class="detail-value">120-140 km/h</span>
+                        </div>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-cloud-showers-heavy"></i>
+                        <div>
+                            <span class="detail-label">Rainfall</span>
+                            <span class="detail-value">250-300 mm</span>
+                        </div>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-ship"></i>
+                        <div>
+                            <span class="detail-label">Marine Advisory</span>
+                            <span class="detail-value">Fishing Suspended</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="alert-description">
+                    Cyclone "Jal" intensifying in the Bay of Bengal. Strong winds and heavy rain expected along coastal regions of Andhra Pradesh and Odisha within 24-36 hours.
+                </div>
+                
+                <div class="alert-actions">
+                    <button class="btn-action btn-acknowledge">
+                        <i class="fas fa-check-circle"></i> Acknowledge
+                    </button>
+                    <button class="btn-action btn-details">
+                        <i class="fas fa-external-link-alt"></i> View Details
+                    </button>
+                </div>
+            </div>
+            
+            <div class="alert-footer">
+                <div class="time-ago">
+                    <i class="far fa-clock"></i>
+                    <span>Issued 1 hour ago</span>
+                </div>
+                <div class="alert-id">ID: CYC-2023-0193</div>
+            </div>
+        </div>
+
+        <!-- Critical Alert 2 -->
+        <div class="alert-card critical" data-category="critical">
+            <div class="alert-header">
+                <div class="alert-type">
+                    <div class="alert-icon">
+                        <i class="fas fa-oil-can"></i>
+                    </div>
+                    <div class="alert-title">
+                        <h3>Major Oil Spill</h3>
+                        <div class="alert-subtitle">Environmental Hazard</div>
+                    </div>
+                </div>
+                <div class="alert-badge">Critical</div>
+            </div>
+            
+            <div class="alert-content">
+                <div class="alert-details">
+                    <div class="detail-item">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <div>
+                            <span class="detail-label">Location</span>
+                            <span class="detail-value">Off Mumbai Coast</span>
+                        </div>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-expand-alt"></i>
+                        <div>
+                            <span class="detail-label">Area Affected</span>
+                            <span class="detail-value">~15 sq km</span>
+                        </div>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <div>
+                            <span class="detail-label">Risk Level</span>
+                            <span class="detail-value">Ecological Damage</span>
+                        </div>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-ship"></i>
+                        <div>
+                            <span class="detail-label">Source</span>
+                            <span class="detail-value">Tanker Collision</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="alert-description">
+                    Approximately 2000 tonnes of crude oil spilled from damaged tanker. Containment operations underway. High risk to marine life and coastal ecosystems.
+                </div>
+                
+                <div class="alert-actions">
+                    <button class="btn-action btn-acknowledge">
+                        <i class="fas fa-check-circle"></i> Acknowledge
+                    </button>
+                    <button class="btn-action btn-details">
+                        <i class="fas fa-external-link-alt"></i> View Details
+                    </button>
+                </div>
+            </div>
+            
+            <div class="alert-footer">
+                <div class="time-ago">
+                    <i class="far fa-clock"></i>
+                    <span>Issued 2 hours ago</span>
+                </div>
+                <div class="alert-id">ID: OIL-2023-0076</div>
+            </div>
+        </div>
+
+        <!-- Medium Alert 1 -->
+        <div class="alert-card medium" data-category="medium">
+            <div class="alert-header">
+                <div class="alert-type">
+                    <div class="alert-icon">
+                        <i class="fas fa-water"></i>
+                    </div>
+                    <div class="alert-title">
+                        <h3>High Wave Warning</h3>
+                        <div class="alert-subtitle">Coastal Advisory</div>
+                    </div>
+                </div>
+                <div class="alert-badge">Medium</div>
+            </div>
+            
+            <div class="alert-content">
+                <div class="alert-details">
+                    <div class="detail-item">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <div>
+                            <span class="detail-label">Affected Areas</span>
+                            <span class="detail-value">Goa, Karnataka</span>
+                        </div>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-ruler-vertical"></i>
+                        <div>
+                            <span class="detail-label">Wave Height</span>
+                            <span class="detail-value">2.5-3.0 meters</span>
+                        </div>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-calendar-day"></i>
+                        <div>
+                            <span class="detail-label">Duration</span>
+                            <span class="detail-value">Next 48 hours</span>
+                        </div>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-swimmer"></i>
+                        <div>
+                            <span class="detail-label">Activities</span>
+                            <span class="detail-value">Swimming Not Advised</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="alert-description">
+                    Strong swell waves expected along the west coast. Fishermen advised not to venture into deep sea. Tourists should avoid beach activities.
+                </div>
+                
+                <div class="alert-actions">
+                    <button class="btn-action btn-acknowledge">
+                        <i class="fas fa-check-circle"></i> Acknowledge
+                    </button>
+                    <button class="btn-action btn-details">
+                        <i class="fas fa-external-link-alt"></i> View Details
+                    </button>
+                </div>
+            </div>
+            
+            <div class="alert-footer">
+                <div class="time-ago">
+                    <i class="far fa-clock"></i>
+                    <span>Issued 3 hours ago</span>
+                </div>
+                <div class="alert-id">ID: WAV-2023-1284</div>
+            </div>
+        </div>
+
+        <!-- Low Alert 1 -->
+        <div class="alert-card low" data-category="low">
+            <div class="alert-header">
+                <div class="alert-type">
+                    <div class="alert-icon">
+                        <i class="fas fa-temperature-high"></i>
+                    </div>
+                    <div class="alert-title">
+                        <h3>Marine Heatwave</h3>
+                        <div class="alert-subtitle">Ocean Temperature</div>
+                    </div>
+                </div>
+                <div class="alert-badge">Low</div>
+            </div>
+            
+            <div class="alert-content">
+                <div class="alert-details">
+                    <div class="detail-item">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <div>
+                            <span class="detail-label">Region</span>
+                            <span class="detail-value">Arabian Sea</span>
+                        </div>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-thermometer-half"></i>
+                        <div>
+                            <span class="detail-label">Temp Anomaly</span>
+                            <span class="detail-value">+2.5°C</span>
+                        </div>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-fish"></i>
+                        <div>
+                            <span class="detail-label">Impact</span>
+                            <span class="detail-value">Coral Bleaching Risk</span>
+                        </div>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-calendar-alt"></i>
+                        <div>
+                            <span class="detail-label">Period</span>
+                            <span class="detail-value">Next 2 weeks</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="alert-description">
+                    Unusually high sea surface temperatures detected. Monitoring for potential impacts on marine ecosystems and fishing patterns.
+                </div>
+                
+                <div class="alert-actions">
+                    <button class="btn-action btn-acknowledge">
+                        <i class="fas fa-check-circle"></i> Acknowledge
+                    </button>
+                    <button class="btn-action btn-details">
+                        <i class="fas fa-external-link-alt"></i> View Details
+                    </button>
+                </div>
+            </div>
+            
+            <div class="alert-footer">
+                <div class="time-ago">
+                    <i class="far fa-clock"></i>
+                    <span>Issued 6 hours ago</span>
+                </div>
+                <div class="alert-id">ID: HTW-2023-0567</div>
+            </div>
+        </div>
+
+        <!-- Empty State (Initially hidden) -->
+        <div class="empty-state" id="emptyState" style="display: none;">
+            <i class="fas fa-inbox"></i>
+            <h3>No Alerts Found</h3>
+            <p>There are no active alerts matching your current filter criteria. Try adjusting your search or filter settings.</p>
+            <button class="btn-refresh" id="resetFilters">
+                <i class="fas fa-redo"></i> Reset Filters
+            </button>
+        </div>
+    </div>
+
+    <!-- Loading Indicator -->
+    <div class="loading" id="loadingIndicator">
+        <div class="loading-spinner"></div>
+        <p>Loading alerts...</p>
+    </div>
+
+    <!-- Back Button -->
+    <div class="back-button">
+        <a href="index.html">
+            <i class="fas fa-arrow-left"></i>
+            Back to Dashboard
+        </a>
+    </div>
+</div>
+
+<!-- Toast Notification -->
+<div class="toast" id="toastNotification">
+    <i class="fas fa-check-circle"></i>
+    <span id="toastMessage">Alert acknowledged successfully</span>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Elements
+    const searchInput = document.getElementById('searchAlerts');
+    const filterButtons = document.querySelectorAll('.filter-btn');
+    const alertCards = document.querySelectorAll('.alert-card');
+    const emptyState = document.getElementById('emptyState');
+    const alertsContainer = document.getElementById('alertsContainer');
+    const resetFiltersBtn = document.getElementById('resetFilters');
+    const toastNotification = document.getElementById('toastNotification');
+    const toastMessage = document.getElementById('toastMessage');
+    const loadingIndicator = document.getElementById('loadingIndicator');
+    
+    // Stats elements
+    const totalAlerts = document.getElementById('totalAlerts');
+    const activeAlerts = document.getElementById('activeAlerts');
+    const criticalAlerts = document.getElementById('criticalAlerts');
+    
+    // Initialize stats
+    updateAlertStats();
+    
+    // Filter alerts by category
+    filterButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            // Update active button
+            filterButtons.forEach(btn => btn.classList.remove('active'));
+            this.classList.add('active');
+            
+            // Show loading
+            showLoading();
+            
+            // Filter alerts after delay
+            setTimeout(() => {
+                const filter = this.dataset.filter;
+                filterAlerts(filter);
+                hideLoading();
+            }, 300);
+        });
+    });
+    
+    // Search functionality
+    searchInput.addEventListener('input', function() {
+        const searchTerm = this.value.toLowerCase();
+        
+        if (searchTerm.length > 0) {
+            showLoading();
+            setTimeout(() => {
+                searchAlerts(searchTerm);
+                hideLoading();
+            }, 200);
+        } else {
+            // If search is cleared, apply current filter
+            const activeFilter = document.querySelector('.filter-btn.active').dataset.filter;
+            filterAlerts(activeFilter);
+        }
+    });
+    
+    // Reset filters
+    resetFiltersBtn.addEventListener('click', function() {
+        searchInput.value = '';
+        filterButtons.forEach(btn => btn.classList.remove('active'));
+        document.querySelector('[data-filter="all"]').classList.add('active');
+        
+        showLoading();
+        setTimeout(() => {
+            filterAlerts('all');
+            hideLoading();
+            showToast('Filters reset successfully');
+        }, 300);
+    });
+    
+    // Acknowledge button functionality
+    document.querySelectorAll('.btn-acknowledge').forEach(button => {
+        button.addEventListener('click', function(e) {
+            e.stopPropagation();
+            const alertCard = this.closest('.alert-card');
+            
+            // Animation for acknowledgement
+            this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+            this.disabled = true;
+            
+            setTimeout(() => {
+                // Simulate acknowledgement
+                alertCard.style.opacity = '0.7';
+                alertCard.style.transform = 'scale(0.98)';
+                
+                // Update button
+                this.innerHTML = '<i class="fas fa-check"></i> Acknowledged';
+                this.style.background = '#95a5a6';
+                
+                // Show toast
+                const alertTitle = alertCard.querySelector('h3').textContent;
+                showToast(`"${alertTitle}" acknowledged`);
+                
+                // Update stats
+                updateAlertStats();
+            }, 800);
+        });
+    });
+    
+    // View details button
+    document.querySelectorAll('.btn-details').forEach(button => {
+        button.addEventListener('click', function(e) {
+            e.stopPropagation();
+            const alertCard = this.closest('.alert-card');
+            const alertId = alertCard.querySelector('.alert-id').textContent;
+            const alertTitle = alertCard.querySelector('h3').textContent;
+            
+            // Animation
+            this.style.transform = 'scale(0.95)';
+            setTimeout(() => {
+                this.style.transform = '';
+            }, 150);
+            
+            // Show alert details (simulated)
+            showToast(`Opening details for ${alertId}: ${alertTitle}`);
+        });
+    });
+    
+    // Alert card click (expand/collapse)
+    alertCards.forEach(card => {
+        card.addEventListener('click', function(e) {
+            // Don't trigger if clicking on a button
+            if (!e.target.closest('.btn-action')) {
+                this.classList.toggle('expanded');
+                
+                if (this.classList.contains('expanded')) {
+                    this.style.transform = 'translateY(-10px) scale(1.02)';
+                    showToast('Alert expanded');
+                } else {
+                    this.style.transform = 'translateY(-10px)';
+                }
+            }
+        });
+    });
+    
+    // Function to filter alerts
+    function filterAlerts(category) {
+        let visibleCount = 0;
+        
+        alertCards.forEach(card => {
+            const cardCategory = card.dataset.category;
+            
+            if (category === 'all' || cardCategory === category) {
+                card.style.display = 'block';
+                setTimeout(() => {
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                }, 10);
+                visibleCount++;
+            } else {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+                setTimeout(() => {
+                    card.style.display = 'none';
+                }, 300);
+            }
+        });
+        
+        // Show/hide empty state
+        if (visibleCount === 0) {
+            emptyState.style.display = 'block';
+            setTimeout(() => {
+                emptyState.style.opacity = '1';
+                emptyState.style.transform = 'translateY(0)';
+            }, 10);
+        } else {
+            emptyState.style.opacity = '0';
+            emptyState.style.transform = 'translateY(20px)';
+            setTimeout(() => {
+                emptyState.style.display = 'none';
+            }, 300);
+        }
+        
+        // Update active alerts count
+        activeAlerts.textContent = visibleCount;
+    }
+    
+    // Function to search alerts
+    function searchAlerts(searchTerm) {
+        let visibleCount = 0;
+        
+        alertCards.forEach(card => {
+            const cardText = card.textContent.toLowerCase();
+            const cardTitle = card.querySelector('h3').textContent.toLowerCase();
+            const cardRegion = card.querySelector('.detail-value').textContent.toLowerCase();
+            
+            if (cardText.includes(searchTerm) || 
+                cardTitle.includes(searchTerm) || 
+                cardRegion.includes(searchTerm)) {
+                card.style.display = 'block';
+                setTimeout(() => {
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                }, 10);
+                visibleCount++;
+            } else {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+                setTimeout(() => {
+                    card.style.display = 'none';
+                }, 300);
+            }
+        });
+        
+        // Show/hide empty state
+        if (visibleCount === 0) {
+            emptyState.style.display = 'block';
+            setTimeout(() => {
+                emptyState.style.opacity = '1';
+                emptyState.style.transform = 'translateY(0)';
+            }, 10);
+        } else {
+            emptyState.style.opacity = '0';
+            emptyState.style.transform = 'translateY(20px)';
+            setTimeout(() => {
+                emptyState.style.display = 'none';
+            }, 300);
+        }
+        
+        // Update active alerts count
+        activeAlerts.textContent = visibleCount;
+    }
+    
+    // Function to update alert statistics
+    function updateAlertStats() {
+        const total = document.querySelectorAll('.alert-card').length;
+        const active = document.querySelectorAll('.alert-card').length;
+        const critical = document.querySelectorAll('.alert-card.critical').length;
+        
+        totalAlerts.textContent = total;
+        activeAlerts.textContent = active;
+        criticalAlerts.textContent = critical;
+        
+        // Animate number changes
+        animateValue(totalAlerts, parseInt(totalAlerts.textContent), total, 500);
+        animateValue(activeAlerts, parseInt(activeAlerts.textContent), active, 500);
+        animateValue(criticalAlerts, parseInt(criticalAlerts.textContent), critical, 500);
+    }
+    
+    // Function to animate number changes
+    function animateValue(element, start, end, duration) {
+        let startTimestamp = null;
+        const step = (timestamp) => {
+            if (!startTimestamp) startTimestamp = timestamp;
+            const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+            element.textContent = Math.floor(progress * (end - start) + start);
+            if (progress < 1) {
+                window.requestAnimationFrame(step);
+            }
+        };
+        window.requestAnimationFrame(step);
+    }
+    
+    // Function to show toast notification
+    function showToast(message) {
+        toastMessage.textContent = message;
+        toastNotification.classList.add('show');
+        
+        setTimeout(() => {
+            toastNotification.classList.remove('show');
+        }, 3000);
+    }
+    
+    // Function to show loading indicator
+    function showLoading() {
+        loadingIndicator.style.display = 'block';
+        alertsContainer.style.opacity = '0.5';
+    }
+    
+    // Function to hide loading indicator
+    function hideLoading() {
+        loadingIndicator.style.display = 'none';
+        alertsContainer.style.opacity = '1';
+    }
+    
+    // Simulate real-time alert updates
+    setInterval(() => {
+        // Randomly update "time ago" for demonstration
+        const timeElements = document.querySelectorAll('.time-ago span');
+        timeElements.forEach(element => {
+            const text = element.textContent;
+            const match = text.match(/(\d+)\s+(\w+)\s+ago/);
+            if (match) {
+                let num = parseInt(match[1]);
+                const unit = match[2];
+                
+                // Increment time slightly
+                if (unit === 'minute' && num < 60) {
+                    num += Math.floor(Math.random() * 3);
+                    element.textContent = `${num} minutes ago`;
+                } else if (unit === 'hour' && num < 24) {
+                    num += Math.floor(Math.random() * 2);
+                    element.textContent = `${num} hours ago`;
+                }
+            }
+        });
+        
+        // Randomly add a new alert (for demo)
+        if (Math.random() > 0.9) {
+            simulateNewAlert();
+        }
+    }, 10000);
+    
+    // Function to simulate a new alert (for demo purposes)
+    function simulateNewAlert() {
+        const alertTypes = ['Storm Surge', 'Rip Currents', 'Marine Pollution', 'Fishermen Warning'];
+        const regions = ['Tamil Nadu Coast', 'Andaman Islands', 'Gujarat Coast', 'West Bengal'];
+        const levels = ['high', 'medium'];
+        
+        const randomType = alertTypes[Math.floor(Math.random() * alertTypes.length)];
+        const randomRegion = regions[Math.floor(Math.random() * regions.length)];
+        const randomLevel = levels[Math.floor(Math.random() * levels.length)];
+        
+        showToast(`New alert: ${randomType} in ${randomRegion}`);
+        
+        // In a real app, you would add a new alert card here
+        // For demo, we'll just update the stats
+        updateAlertStats();
+    }
+});
+</script>
+</body>
+</html>

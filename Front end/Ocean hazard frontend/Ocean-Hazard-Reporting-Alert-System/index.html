@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>INCOIS Ocean Hazard Reporting & Alert System</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="home.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Ocean Background -->
+    <div class="ocean-bg">
+        <div class="wave wave-1"></div>
+        <div class="wave wave-2"></div>
+        <div class="wave wave-3"></div>
+        <div class="bubble b1"></div>
+        <div class="bubble b2"></div>
+        <div class="bubble b3"></div>
+        <div class="bubble b4"></div>
+        <div class="bubble b5"></div>
+    </div>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo-area">
+                <div class="logo" onclick="scrollToTop()">
+                    <i class="fas fa-water"></i>
+                    <div>
+                        <h1>INCOIS</h1>
+                        <p>Indian National Centre for Ocean Information Services</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="system-info">
+                <h2>Ocean Hazard Reporting & Alert System</h2>
+                <p>Real-time coastal hazard monitoring and alert system</p>
+            </div>
+            
+            <div class="live-info">
+                <div class="time-display">
+                    <i class="fas fa-clock"></i>
+                    <span id="liveTime">--:--:--</span>
+                </div>
+                <div class="date-display" id="liveDate">-- --- ----</div>
+                <div class="status">
+                    <div class="status-dot active"></div>
+                    <span>System Active</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="radar-line"></div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Role Selection with Enhanced Dark Ocean Map -->
+        <section class="role-section">
+            <div class="section-map-container" id="roleSectionMap"></div>
+            <div class="map-section-overlay"></div>
+            
+            <h2>Select Your Role</h2>
+            <p class="section-sub">Choose how you want to interact with the system</p>
+            
+            <div class="role-cards">
+                <!-- Citizen Card -->
+                <div class="role-card citizen">
+                    <div class="card-icon">
+                        <i class="fas fa-user"></i>
+                        <i class="fas fa-map-marker-alt marker"></i>
+                    </div>
+                    <h3>Citizen / User</h3>
+                    <p class="card-desc">Report coastal hazards, upload photos & location, receive safety alerts</p>
+                    
+                    <div class="features">
+                        <div class="feature">
+                            <i class="fas fa-camera"></i>
+                            <span>Upload Photos</span>
+                        </div>
+                        <div class="feature">
+                            <i class="fas fa-location-dot"></i>
+                            <span>Share Location</span>
+                        </div>
+                        <div class="feature">
+                            <i class="fas fa-bell"></i>
+                            <span>Get Alerts</span>
+                        </div>
+                    </div>
+                    
+                    <button class="action-btn citizen-btn" onclick="navigateToDashboard('citizen')">
+                        <i class="fas fa-arrow-right"></i> Continue as Citizen
+                    </button>
+                    
+                    <div class="account-links">
+                        <a href="#" onclick="showSignInModal('citizen')">Already have an account? Sign in</a>
+                        <span class="divider">|</span>
+                        <a href="#" onclick="showSignUpModal('citizen')">Sign up</a>
+                    </div>
+                    
+                    <div class="quick-actions">
+                        <a href="#" onclick="window.location.href='quick-report.html'"><i class="fas fa-exclamation-triangle"></i> Quick Report</a>
+                        <a href="#" onclick="window.location.href='live-map.html'"><i class="fas fa-map"></i> View Map</a>
+                    </div>
+                </div>
+                
+                <!-- Officer Card -->
+                <div class="role-card officer">
+                    <div class="card-icon">
+                        <i class="fas fa-shield-alt"></i>
+                        <i class="fas fa-tachometer-alt dash"></i>
+                    </div>
+                    <h3>Officer / Admin</h3>
+                    <p class="card-desc">Verify incidents, monitor live hazard maps, issue official alerts</p>
+                    
+                    <div class="features">
+                        <div class="feature">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Verify Incidents</span>
+                        </div>
+                        <div class="feature">
+                            <i class="fas fa-map"></i>
+                            <span>Monitor Hazards</span>
+                        </div>
+                        <div class="feature">
+                            <i class="fas fa-bullhorn"></i>
+                            <span>Issue Alerts</span>
+                        </div>
+                    </div>
+                    
+                    <button class="action-btn officer-btn" onclick="navigateToDashboard('officer')">
+                        <i class="fas fa-sign-in-alt"></i> Officer Login
+                    </button>
+                    
+                    <div class="account-links">
+                        <a href="#" onclick="showSignInModal('officer')">Already have an account? Sign in</a>
+                        <span class="divider">|</span>
+                        <a href="#" onclick="showSignUpModal('officer')">Sign up</a>
+                    </div>
+                    
+                    <div class="quick-actions">
+                        <a href="#" onclick="window.location.href='analytics.html'"><i class="fas fa-chart-line"></i> Analytics</a>
+                        <a href="#" onclick="window.location.href='reports.html'"><i class="fas fa-file-alt"></i> Reports</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Ocean Hazards Section -->
+        <section class="hazards-section">
+            <h2>Ocean Hazard Awareness</h2>
+            <p class="section-sub">Understand different coastal hazards and their risks</p>
+            
+            <div class="hazards-grid">
+                <div class="hazard-item" data-hazard="waves">
+                    <div class="hazard-icon">
+                        <i class="fas fa-water wave-animate"></i>
+                    </div>
+                    <h3>High Waves</h3>
+                    <p>Dangerous sea conditions with waves exceeding safe limits</p>
+                    <div class="risk-level medium">Medium Risk</div>
+                    <button class="info-btn" onclick="showHazardInfo('waves')">
+                        <i class="fas fa-info-circle"></i> More Info
+                    </button>
+                </div>
+                
+                <div class="hazard-item" data-hazard="cyclone">
+                    <div class="hazard-icon">
+                        <i class="fas fa-wind spin-animate"></i>
+                    </div>
+                    <h3>Cyclone</h3>
+                    <p>Intense rotating storm system with destructive winds</p>
+                    <div class="risk-level high">High Risk</div>
+                    <button class="info-btn" onclick="showHazardInfo('cyclone')">
+                        <i class="fas fa-info-circle"></i> More Info
+                    </button>
+                </div>
+                
+                <div class="hazard-item" data-hazard="tsunami">
+                    <div class="hazard-icon">
+                        <i class="fas fa-wave-square pulse-animate"></i>
+                    </div>
+                    <h3>Tsunami</h3>
+                    <p>Sudden sea-level rise threatening coastal regions</p>
+                    <div class="risk-level critical">Critical Risk</div>
+                    <button class="info-btn" onclick="showHazardInfo('tsunami')">
+                        <i class="fas fa-info-circle"></i> More Info
+                    </button>
+                </div>
+                
+                <div class="hazard-item" data-hazard="oil">
+                    <div class="hazard-icon">
+                        <i class="fas fa-oil-can float-animate"></i>
+                    </div>
+                    <h3>Oil Spill</h3>
+                    <p>Marine pollution from petroleum release</p>
+                    <div class="risk-level medium">Medium Risk</div>
+                    <button class="info-btn" onclick="showHazardInfo('oil')">
+                        <i class="fas fa-info-circle"></i> More Info
+                    </button>
+                </div>
+                
+                <div class="hazard-item" data-hazard="heatwave">
+                    <div class="hazard-icon">
+                        <i class="fas fa-thermometer-full heat-animate"></i>
+                    </div>
+                    <h3>Marine Heatwave</h3>
+                    <p>Abnormally high ocean temperatures</p>
+                    <div class="risk-level low">Low Risk</div>
+                    <button class="info-btn" onclick="showHazardInfo('heatwave')">
+                        <i class="fas fa-info-circle"></i> More Info
+                    </button>
+                </div>
+                
+                <div class="hazard-item" data-hazard="storm">
+                    <div class="hazard-icon">
+                        <i class="fas fa-tornado spin-animate"></i>
+                    </div>
+                    <h3>Storm Surge</h3>
+                    <p>Coastal flooding from low-pressure systems</p>
+                    <div class="risk-level high">High Risk</div>
+                    <button class="info-btn" onclick="showHazardInfo('storm')">
+                        <i class="fas fa-info-circle"></i> More Info
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Updated Hazard Actions with actual navigation -->
+            <div class="hazard-actions">
+                <button class="hazard-action-btn" onclick="window.location.href='hazards.html'">
+                    <i class="fas fa-list"></i> View All Hazards
+                </button>
+                <button class="hazard-action-btn" onclick="window.location.href='safety-rules.html'">
+                    <i class="fas fa-book"></i> Safety Guide
+                </button>
+                <button class="hazard-action-btn" onclick="window.location.href='live-map.html'">
+                    <i class="fas fa-map-marked-alt"></i> Live Map
+                </button>
+            </div>
+        </section>
+
+        <!-- Quick Access Section -->
+        <section class="quick-access">
+            <h2>Quick Access</h2>
+            <p class="section-sub">Common tasks and important actions</p>
+            
+            <div class="access-grid">
+                <div class="access-item" onclick="window.location.href='report-incident.html'">
+                    <div class="access-icon">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <h3>Report Incident</h3>
+                    <p>Report coastal emergency</p>
+                </div>
+                
+                <div class="access-item" onclick="window.location.href='alerts.html'">
+                    <div class="access-icon">
+                        <i class="fas fa-bell ring-animate"></i>
+                    </div>
+                    <h3>Check Alerts</h3>
+                    <p>View active warnings</p>
+                </div>
+                
+                <div class="access-item" onclick="window.location.href='evacuation.html'">
+                    <div class="access-icon">
+                        <i class="fas fa-map-signs"></i>
+                    </div>
+                    <h3>Evacuation Routes</h3>
+                    <p>Find safe routes</p>
+                </div>
+                
+                <div class="access-item" onclick="window.location.href='weather.html'">
+                    <div class="access-icon">
+                        <i class="fas fa-cloud-sun-rain"></i>
+                    </div>
+                    <h3>Weather Forecast</h3>
+                    <p>Coastal conditions</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer Area -->
+    <footer class="footer-area">
+        <!-- Emergency Panel -->
+        <div class="emergency-panel">
+            <div class="emergency-header">
+                <i class="fas fa-exclamation-triangle blink"></i>
+                <h3>Emergency Information</h3>
+                <button class="emergency-call" onclick="callEmergency()">
+                    <i class="fas fa-phone"></i> Emergency Call
+                </button>
+            </div>
+            
+            <div class="emergency-content">
+                <div class="emergency-contacts">
+                    <h4><i class="fas fa-phone-volume"></i> Emergency Contacts</h4>
+                    <ul>
+                        <li>
+                            NDRF: 
+                            <button onclick="callNumber('1070')">1070</button>
+                        </li>
+                        <li>
+                            Coastal Helpline: 
+                            <button onclick="callNumber('1091')">1091</button>
+                        </li>
+                        <li>
+                            INCOIS Emergency: 
+                            <button onclick="callNumber('+91-891-2500100')">+91-891-2500100</button>
+                        </li>
+                    </ul>
+                </div>
+                
+                <div class="safety-info">
+                    <h4><i class="fas fa-info-circle"></i> Safety Instructions</h4>
+                    <p>Follow official evacuation orders during emergencies. Move to higher ground for tsunami warnings.</p>
+                    <button onclick="window.location.href='safety-rules.html'">
+                        <i class="fas fa-download"></i> Download Safety Guide
+                    </button>
+                </div>
+                
+                <div class="evacuation-info">
+                    <h4><i class="fas fa-map-marker-alt"></i> Evacuation Centers</h4>
+                    <p>Know your nearest evacuation center and safe routes.</p>
+                    <button onclick="window.location.href='evacuation.html'">
+                        <i class="fas fa-search-location"></i> Find Centers
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- About INCOIS -->
+        <div class="about-incois">
+            <div class="about-header">
+                <h3>About INCOIS</h3>
+                <a href="https://incois.gov.in/site/aboutus.jsp" target="_blank" class="incois-link">
+                    <i class="fas fa-external-link-alt"></i> Official Website
+                </a>
+            </div>
+            
+            <div class="about-content">
+                <p>INCOIS provides ocean information and advisory services to protect life, property, and marine ecosystems through advanced monitoring and forecasting systems.</p>
+                
+                <div class="about-links">
+                    <a href="https://incois.gov.in/site/aboutus.jsp" target="_blank" onclick="trackLink('official')">
+                        <i class="fas fa-globe"></i> Official Site
+                    </a>
+                    <a href="https://incois.gov.in/site/aboutus.jsp" target="_blank" onclick="trackLink('about')">
+                        <i class="fas fa-info-circle"></i> About Us
+                    </a>
+                    <a href="https://www.incois.gov.in/documents/Reports/AnnualReports/AR_2023-24_20250813165305.pdf" target="_blank" onclick="trackLink('brochure')">
+                        <i class="fas fa-file-pdf"></i> Brochure
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="main-footer">
+            <div class="footer-content">
+                <div class="footer-logo" onclick="scrollToTop()">
+                    <i class="fas fa-water"></i>
+                    <span>INCOIS</span>
+                </div>
+                
+                <div class="footer-info">
+                    <p>&copy; 2023 INCOIS - Indian National Centre for Ocean Information Services</p>
+                    <p>Ministry of Earth Sciences, Government of India</p>
+                    <p class="version">Version 2.4.1 | Operational System</p>
+                </div>
+                
+                <div class="footer-links">
+                    <a href="#" onclick="window.location.href='privacy.html'">Privacy</a>
+                    <a href="#" onclick="window.location.href='terms.html'">Terms</a>
+                    <a href="#" onclick="window.location.href='help.html'">Help</a>
+                    <a href="#" onclick="window.location.href='contact.html'">Contact</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Hazard/Sign In/Sign Up Modal -->
+    <div class="modal-overlay" id="hazardModal">
+        <div class="modal-content">
+            <button class="close-modal" onclick="closeModal()">&times;</button>
+            <h3 id="modalTitle">Hazard Information</h3>
+            <div id="modalBody"></div>
+            <div class="modal-actions">
+                <button onclick="window.location.href='safety-rules.html'">
+                    <i class="fas fa-shield-alt"></i> Safety
+                </button>
+                <button onclick="window.location.href='report-incident.html'">
+                    <i class="fas fa-flag"></i> Report
+                </button>
+                <button onclick="closeModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alert Modal -->
+    <div class="alert-overlay" id="alertModal">
+        <div class="alert-box">
+            <h4 id="alertTitle"></h4>
+            <p id="alertMessage"></p>
+            <button onclick="closeAlert()">OK</button>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="home.js"></script>
+</body>
+</html>

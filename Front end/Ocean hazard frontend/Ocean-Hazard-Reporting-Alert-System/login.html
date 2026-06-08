@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>INCOIS | Citizen Login</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', 'Poppins', sans-serif; }
+        body {
+            background: #1E2F97;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+        body::before {
+            content: '';
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 120px;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120" preserveAspectRatio="none"><path d="M0,64L80,69C160,75,320,85,480,80C640,75,800,53,960,48C1120,43,1280,53,1360,58L1440,64L1440,120L1360,120C1280,120,1120,120,960,120C800,120,640,120,480,120C320,120,160,120,80,120L0,120Z" fill="rgba(0,212,255,0.15)"/></svg>') repeat-x;
+            background-size: 1200px 120px;
+            animation: waveAnim 20s linear infinite;
+            pointer-events: none;
+        }
+        @keyframes waveAnim { 0% { background-position-x: 0; } 100% { background-position-x: 1200px; } }
+        .login-container {
+            max-width: 450px;
+            width: 100%;
+            background: rgba(255,255,255,0.08);
+            backdrop-filter: blur(12px);
+            border-radius: 32px;
+            padding: 40px 35px;
+            border: 1px solid rgba(255,255,255,0.2);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            position: relative;
+            z-index: 2;
+        }
+        .logo { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 30px; }
+        .logo i { font-size: 42px; color: #00D4FF; }
+        .logo h1 { font-size: 32px; color: white; font-weight: 600; }
+        .logo span { color: #00D4FF; font-weight: 300; }
+        h2 { text-align: center; color: white; margin-bottom: 8px; }
+        .subtitle { text-align: center; color: #D6E4FF; margin-bottom: 30px; font-size: 14px; }
+        .input-group {
+            display: flex;
+            align-items: center;
+            background: rgba(0,0,0,0.3);
+            border-radius: 30px;
+            margin-bottom: 18px;
+            padding: 5px 20px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .input-group i { color: #00D4FF; font-size: 18px; margin-right: 12px; }
+        .input-group input {
+            background: transparent;
+            border: none;
+            padding: 15px 0;
+            color: white;
+            font-size: 16px;
+            width: 100%;
+            outline: none;
+        }
+        .input-group input::placeholder { color: #D6E4FF; }
+        .remember {
+            display: flex;
+            justify-content: space-between;
+            margin: 15px 0 25px;
+            font-size: 14px;
+            color: #D6E4FF;
+        }
+        .remember label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+        .remember input { width: 16px; height: 16px; cursor: pointer; }
+        .remember a { color: #00D4FF; text-decoration: none; }
+        .login-btn {
+            width: 100%;
+            background: linear-gradient(90deg, #2F80ED, #38B6FF);
+            border: none;
+            padding: 14px;
+            border-radius: 40px;
+            color: white;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        .login-btn:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(47,128,237,0.4); }
+        .demo-note {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 12px;
+            color: #D6E4FF;
+            background: rgba(0,0,0,0.2);
+            padding: 8px;
+            border-radius: 20px;
+        }
+        .signup-link {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 14px;
+            color: #D6E4FF;
+        }
+        .signup-link a { color: #00D4FF; text-decoration: none; cursor: pointer; }
+
+        /* Signup Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.6);
+            backdrop-filter: blur(5px);
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-content {
+            background: #233AA8;
+            max-width: 450px;
+            width: 90%;
+            padding: 30px;
+            border-radius: 32px;
+            border: 1px solid #00D4FF;
+            position: relative;
+        }
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 28px;
+            cursor: pointer;
+            color: white;
+        }
+        .close-modal:hover { color: #FF4D4D; }
+        .modal h3 { text-align: center; margin-bottom: 20px; color: #00D4FF; }
+        .modal .input-group { margin-bottom: 15px; }
+        .signup-btn {
+            background: linear-gradient(90deg, #2F80ED, #38B6FF);
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 40px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        @media (max-width: 500px) { .login-container { padding: 30px 20px; } }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="logo"><i class="fas fa-water"></i><h1>INCOIS<span>Shield</span></h1></div>
+        <h2>Citizen Login</h2>
+        <p class="subtitle">Access your ocean hazard dashboard</p>
+        <form id="loginForm">
+            <div class="input-group"><i class="fas fa-envelope"></i><input type="email" id="email" placeholder="Email address" required></div>
+            <div class="input-group"><i class="fas fa-lock"></i><input type="password" id="password" placeholder="Password" required></div>
+            <div class="remember">
+                <label><input type="checkbox" id="rememberCheckbox"> Remember me</label>
+                <a href="#">Forgot password?</a>
+            </div>
+            <button type="submit" class="login-btn">Login <i class="fas fa-arrow-right"></i></button>
+        </form>
+        <div class="demo-note"><p>Demo: citizen@incois.gov.in / demo123</p></div>
+        <div class="signup-link">Don't have an account? <a id="openSignupModal">Sign up</a></div>
+    </div>
+
+    <!-- Signup Modal (now with "Remember me" checkbox) -->
+    <div id="signupModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" id="closeModal">&times;</span>
+            <h3><i class="fas fa-user-plus"></i> Create Account</h3>
+            <form id="signupForm">
+                <div class="input-group"><i class="fas fa-user"></i><input type="text" id="signupName" placeholder="Full Name" required></div>
+                <div class="input-group"><i class="fas fa-envelope"></i><input type="email" id="signupEmail" placeholder="Email address" required></div>
+                <div class="input-group"><i class="fas fa-lock"></i><input type="password" id="signupPassword" placeholder="Password" required></div>
+                <div class="input-group"><i class="fas fa-check-circle"></i><input type="password" id="signupConfirm" placeholder="Confirm Password" required></div>
+                <div class="remember" style="margin: 10px 0;">
+                    <label><input type="checkbox" id="signupRememberCheckbox"> Remember me</label>
+                </div>
+                <button type="submit" class="signup-btn">Sign Up</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // ========== AUTO-REDIRECT IF ALREADY LOGGED IN ==========
+        if (localStorage.getItem('citizenLoggedIn') === 'true' || sessionStorage.getItem('citizenLoggedIn') === 'true') {
+            window.location.href = 'citizen-dashboard.html';
+        }
+
+        // Initialize users in localStorage if not exists
+        if (!localStorage.getItem('users')) {
+            const defaultUsers = [{ name: "Citizen", email: "citizen@incois.gov.in", password: "demo123" }];
+            localStorage.setItem('users', JSON.stringify(defaultUsers));
+        }
+
+        // Pre-fill email if "Remember Me" was previously checked
+        const savedEmail = localStorage.getItem('rememberedEmail');
+        if (savedEmail) {
+            document.getElementById('email').value = savedEmail;
+            document.getElementById('rememberCheckbox').checked = true;
+        }
+
+        // Login handler
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+            const remember = document.getElementById('rememberCheckbox').checked;
+            
+            const users = JSON.parse(localStorage.getItem('users'));
+            const user = users.find(u => u.email === email && u.password === password);
+            
+            if (user) {
+                if (remember) {
+                    localStorage.setItem('citizenLoggedIn', 'true');
+                    localStorage.setItem('citizenName', user.name);
+                    localStorage.setItem('rememberedEmail', email);
+                    sessionStorage.removeItem('citizenLoggedIn');
+                } else {
+                    sessionStorage.setItem('citizenLoggedIn', 'true');
+                    sessionStorage.setItem('citizenName', user.name);
+                    localStorage.removeItem('rememberedEmail');
+                }
+                window.location.href = 'citizen-dashboard.html';
+            } else {
+                alert('Invalid email or password. Please try again or sign up.');
+            }
+        });
+
+        // Signup modal logic
+        const modal = document.getElementById('signupModal');
+        const openBtn = document.getElementById('openSignupModal');
+        const closeBtn = document.getElementById('closeModal');
+        
+        openBtn.onclick = () => modal.style.display = 'flex';
+        closeBtn.onclick = () => modal.style.display = 'none';
+        window.onclick = (e) => { if (e.target === modal) modal.style.display = 'none'; };
+        
+        // Signup submission – auto‑login after successful signup
+        document.getElementById('signupForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const name = document.getElementById('signupName').value.trim();
+            const email = document.getElementById('signupEmail').value.trim();
+            const password = document.getElementById('signupPassword').value;
+            const confirm = document.getElementById('signupConfirm').value;
+            const remember = document.getElementById('signupRememberCheckbox').checked;
+            
+            if (!name || !email || !password) {
+                alert('Please fill all fields');
+                return;
+            }
+            if (password !== confirm) {
+                alert('Passwords do not match');
+                return;
+            }
+            const users = JSON.parse(localStorage.getItem('users'));
+            if (users.find(u => u.email === email)) {
+                alert('Email already registered. Please login.');
+                return;
+            }
+            users.push({ name, email, password });
+            localStorage.setItem('users', JSON.stringify(users));
+            
+            // Auto‑login after signup
+            if (remember) {
+                localStorage.setItem('citizenLoggedIn', 'true');
+                localStorage.setItem('citizenName', name);
+                localStorage.setItem('rememberedEmail', email);
+                sessionStorage.removeItem('citizenLoggedIn');
+            } else {
+                sessionStorage.setItem('citizenLoggedIn', 'true');
+                sessionStorage.setItem('citizenName', name);
+                localStorage.removeItem('rememberedEmail');
+            }
+            
+            alert('Account created! Redirecting to dashboard...');
+            window.location.href = 'citizen-dashboard.html';
+        });
+    </script>
+</body>
+</html>

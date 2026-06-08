@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>INCOIS | Citizen Dashboard</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        /* ========== FULL DASHBOARD CSS (same as before) ========== */
+        :root {
+            --main-bg: #1E2F97;
+            --secondary-bg: #233AA8;
+            --card-bg: rgba(255,255,255,0.06);
+            --glass-bg: rgba(255,255,255,0.08);
+            --primary-blue: #2F80ED;
+            --glow-blue: #38B6FF;
+            --ocean-cyan: #00D4FF;
+            --danger-red: #FF4D4D;
+            --warning-orange: #FF9F43;
+            --success-green: #00E676;
+            --text-white: #FFFFFF;
+            --muted-text: #D6E4FF;
+            --border-color: rgba(255,255,255,0.08);
+            --btn-gradient: linear-gradient(90deg, #2F80ED, #38B6FF);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', 'Poppins', system-ui, sans-serif; }
+        body { background: var(--main-bg); color: var(--text-white); overflow-x: hidden; min-height: 100vh; }
+        .wave-bg { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -2; background: var(--main-bg); overflow: hidden; }
+        .wave { position: absolute; bottom: 0; left: 0; width: 100%; height: 100px; background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120" preserveAspectRatio="none"><path d="M0,64L80,69C160,75,320,85,480,80C640,75,800,53,960,48C1120,43,1280,53,1360,58L1440,64L1440,120L1360,120C1280,120,1120,120,960,120C800,120,640,120,480,120C320,120,160,120,80,120L0,120Z" fill="rgba(0,212,255,0.08)"/></svg>') repeat-x; background-size: 1200px 100px; animation: waveAnim 20s linear infinite; }
+        .wave2 { bottom: 30px; opacity: 0.5; animation: waveAnim 15s linear infinite reverse; }
+        .wave3 { bottom: 60px; opacity: 0.3; animation: waveAnim 25s linear infinite; }
+        @keyframes waveAnim { 0% { background-position-x: 0; } 100% { background-position-x: 1200px; } }
+        .floating-circle, .floating-circle2 { position: absolute; border-radius: 50%; background: radial-gradient(circle, var(--glow-blue), transparent); opacity: 0.1; width: 300px; height: 300px; top: 10%; left: -100px; animation: float 25s infinite alternate; }
+        .floating-circle2 { width: 500px; height: 500px; bottom: -200px; right: -150px; top: auto; left: auto; animation-duration: 35s; }
+        @keyframes float { 0% { transform: translate(0,0); } 100% { transform: translate(60px,60px); } }
+        .dashboard-wrapper { display: flex; min-height: 100vh; position: relative; z-index: 2; }
+        .sidebar { width: 280px; background: var(--glass-bg); backdrop-filter: blur(12px); border-right: 1px solid var(--border-color); display: flex; flex-direction: column; transition: all 0.3s; }
+        .sidebar-brand { padding: 28px 24px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--border-color); }
+        .sidebar-brand i { font-size: 32px; color: var(--ocean-cyan); }
+        .sidebar-brand h2 { font-size: 1.6rem; font-weight: 600; color: white; }
+        .sidebar-brand span { color: var(--ocean-cyan); font-weight: 300; }
+        .sidebar-nav ul { list-style: none; margin-top: 20px; }
+        .nav-item { display: flex; align-items: center; gap: 16px; padding: 14px 24px; margin: 6px 12px; border-radius: 40px; color: var(--muted-text); cursor: pointer; transition: all 0.2s; }
+        .nav-item i { width: 24px; }
+        .nav-item:hover { background: rgba(47,128,237,0.2); color: white; transform: translateX(5px); }
+        .nav-item.active { background: var(--primary-blue); color: white; box-shadow: 0 0 12px var(--glow-blue); }
+        .sidebar-footer { margin-top: auto; padding: 20px; text-align: center; font-size: 14px; border-top: 1px solid var(--border-color); }
+        .emergency-helpline { color: var(--warning-orange); }
+        .main-content { flex: 1; padding: 20px 28px; overflow-y: auto; }
+        .top-nav { display: flex; justify-content: space-between; align-items: center; background: var(--glass-bg); backdrop-filter: blur(10px); border-radius: 60px; padding: 10px 24px; margin-bottom: 32px; border: 1px solid var(--border-color); }
+        .nav-left { display: flex; align-items: center; gap: 30px; flex-wrap: wrap; }
+        .location-info i { color: var(--ocean-cyan); margin-right: 6px; }
+        .search-box { background: rgba(0,0,0,0.2); border-radius: 40px; padding: 8px 18px; display: flex; align-items: center; gap: 10px; }
+        .search-box input { background: transparent; border: none; color: white; outline: none; width: 200px; }
+        .nav-right { display: flex; align-items: center; gap: 25px; position: relative; }
+        .notifications { position: relative; cursor: pointer; }
+        .notif-badge { position: absolute; top: -8px; right: -12px; background: var(--danger-red); border-radius: 30px; padding: 2px 6px; font-size: 10px; }
+        .user-profile { display: flex; align-items: center; gap: 8px; cursor: pointer; padding: 5px 10px; border-radius: 40px; transition: 0.2s; }
+        .user-profile:hover { background: rgba(255,255,255,0.1); }
+        .profile-dropdown {
+            position: absolute;
+            top: 60px;
+            right: 0;
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            border-radius: 20px;
+            padding: 10px 0;
+            min-width: 160px;
+            border: 1px solid var(--border-color);
+            display: none;
+            z-index: 100;
+        }
+        .profile-dropdown a { display: block; padding: 10px 20px; color: white; text-decoration: none; transition: 0.2s; }
+        .profile-dropdown a:hover { background: rgba(47,128,237,0.3); }
+        .section-header { margin-bottom: 24px; }
+        .section-header h2 { font-size: 28px; font-weight: 600; }
+        .section-header p { color: var(--muted-text); }
+        .hazard-cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; margin-bottom: 30px; }
+        .hazard-card { background: var(--card-bg); backdrop-filter: blur(8px); border-radius: 24px; padding: 20px; border: 1px solid var(--border-color); transition: 0.3s; }
+        .hazard-card:hover { transform: translateY(-8px); border-color: var(--glow-blue); box-shadow: 0 10px 25px rgba(56,182,255,0.2); }
+        .hazard-icon { font-size: 42px; margin-bottom: 15px; color: var(--ocean-cyan); }
+        .hazard-card h3 { font-size: 22px; margin-bottom: 8px; }
+        .hazard-card p { color: var(--muted-text); font-size: 14px; margin: 12px 0; }
+        .risk-badge { display: inline-block; padding: 4px 12px; border-radius: 30px; font-size: 12px; font-weight: bold; margin: 10px 0; }
+        .risk-low { background: var(--success-green); color: #1a3c1a; }
+        .risk-medium { background: var(--warning-orange); color: #3c2a1a; }
+        .risk-high { background: var(--danger-red); color: white; }
+        .more-info-btn { background: transparent; border: 1px solid var(--primary-blue); color: var(--primary-blue); padding: 6px 16px; border-radius: 30px; cursor: pointer; transition: 0.2s; }
+        .more-info-btn:hover { background: var(--primary-blue); color: white; }
+        .hazard-action-buttons { display: flex; gap: 20px; justify-content: center; margin-bottom: 40px; }
+        .action-button { background: var(--btn-gradient); border: none; padding: 12px 28px; border-radius: 40px; color: white; font-weight: bold; cursor: pointer; transition: 0.3s; }
+        .action-button:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(47,128,237,0.4); }
+        .two-col-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 25px; margin-bottom: 30px; }
+        .three-col-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 25px; margin-bottom: 30px; }
+        .glass-card { background: var(--glass-bg); backdrop-filter: blur(10px); border-radius: 28px; padding: 20px; border: 1px solid var(--border-color); }
+        .mini-map-container { height: 250px; border-radius: 20px; margin: 12px 0; overflow: hidden; }
+        .glow-btn { background: var(--btn-gradient); border: none; padding: 8px 18px; border-radius: 30px; color: white; cursor: pointer; }
+        .ai-risk-meter .progress-bar { background: #2c3e50; border-radius: 20px; height: 12px; margin: 8px 0; }
+        .progress-fill { background: var(--ocean-cyan); width: 0%; height: 12px; border-radius: 20px; }
+        .social-analyzer { margin-top: 15px; padding-top: 12px; border-top: 1px solid var(--border-color); }
+        .stat-item { display: flex; justify-content: space-between; margin: 8px 0; }
+        .weather-widget .weather-temp { font-size: 32px; font-weight: bold; }
+        .dashboard-footer { text-align: center; padding: 20px 0; border-top: 1px solid var(--border-color); margin-top: 20px; font-size: 12px; }
+        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.6); backdrop-filter: blur(5px); }
+        .modal-content { background: var(--secondary-bg); margin: 10% auto; padding: 25px; border-radius: 28px; width: 80%; max-width: 500px; border: 1px solid var(--glow-blue); }
+        .close-modal { color: white; float: right; font-size: 28px; font-weight: bold; cursor: pointer; }
+        .close-modal:hover { color: var(--danger-red); }
+        @media (max-width: 1024px) { .two-col-grid, .three-col-grid { grid-template-columns: 1fr; } .sidebar { width: 80px; } .sidebar-brand h2, .nav-item span, .sidebar-footer { display: none; } .nav-item { justify-content: center; } }
+        @media (max-width: 768px) { .main-content { padding: 15px; } .top-nav { flex-direction: column; gap: 12px; align-items: stretch; } .nav-left { justify-content: space-between; } }
+    </style>
+</head>
+<body>
+    <div class="wave-bg"><div class="wave wave1"></div><div class="wave wave2"></div><div class="wave wave3"></div><div class="floating-circle"></div><div class="floating-circle2"></div></div>
+    <div class="dashboard-wrapper">
+        <aside class="sidebar">
+            <div class="sidebar-brand"><i class="fas fa-water"></i><h2>INCOIS<span>Shield</span></h2></div>
+            <nav class="sidebar-nav"><ul>
+                <li class="nav-item active" data-page="dashboard"><i class="fas fa-tachometer-alt"></i><span>Dashboard</span></li>
+                <li class="nav-item" data-page="live-map"><i class="fas fa-map-marked-alt"></i><span>Live Hazard Map</span></li>
+                <li class="nav-item" data-page="active-alerts"><i class="fas fa-bell"></i><span>Active Alerts</span></li>
+                <li class="nav-item" data-page="report-hazard"><i class="fas fa-exclamation-triangle"></i><span>Report Hazard</span></li>
+                <li class="nav-item" data-page="safety-guidelines"><i class="fas fa-shield-alt"></i><span>Safety Guidelines</span></li>
+                <li class="nav-item" data-page="nearby-shelters"><i class="fas fa-building"></i><span>Nearby Shelters</span></li>
+                <li class="nav-item" data-page="analytics"><i class="fas fa-chart-line"></i><span>Analytics</span></li>
+                <li class="nav-item" data-page="settings"><i class="fas fa-cog"></i><span>Settings</span></li>
+                <li class="nav-item" data-page="logout"><i class="fas fa-sign-out-alt"></i><span>Logout</span></li>
+            </ul></nav>
+            <div class="sidebar-footer"><div class="emergency-helpline"><i class="fas fa-phone-alt"></i> 24/7 Helpline: <strong>1098</strong></div></div>
+        </aside>
+        <main class="main-content">
+            <header class="top-nav">
+                <div class="nav-left"><div class="location-info"><i class="fas fa-map-marker-alt"></i><span id="currentLocation">Chennai Coast</span></div><div class="search-box"><i class="fas fa-search"></i><input type="text" id="globalSearch" placeholder="Search hazards..."></div></div>
+                <div class="nav-right">
+                    <div class="clock" id="liveClock"><i class="far fa-clock"></i> --:-- --</div>
+                    <div class="notifications" id="notifBell"><i class="fas fa-bell"></i><span class="notif-badge">3</span></div>
+                    <div class="user-profile" id="userProfileBtn">
+                        <i class="fas fa-user-circle"></i>
+                        <span id="userName">Citizen</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="profile-dropdown" id="profileDropdown">
+                        <a href="#" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</a>
+                    </div>
+                </div>
+            </header>
+            <div id="dashboardContent">
+                <div class="section-header"><h2><i class="fas fa-waveform"></i> Ocean Hazard Awareness</h2><p>Stay informed about coastal risks</p></div>
+                <div class="hazard-cards-grid" id="hazardCardsGrid"></div>
+                <div class="hazard-action-buttons">
+                    <button class="action-button" id="viewAllHazardsBtn"><i class="fas fa-list"></i> View All Hazards</button>
+                    <button class="action-button" id="safetyGuideBtn"><i class="fas fa-book"></i> Safety Guide</button>
+                    <button class="action-button" id="liveMapBtn"><i class="fas fa-map-marked-alt"></i> Live Map</button>
+                </div>
+                <div class="two-col-grid">
+                    <div class="glass-card map-preview-card"><h3><i class="fas fa-map"></i> Live Ocean Map Preview</h3><div id="miniMap" class="mini-map-container"></div><button id="gotoFullMapBtn" class="glow-btn">Full Map →</button></div>
+                    <div class="glass-card ai-prediction"><h3><i class="fas fa-brain"></i> AI Hazard Prediction</h3><div class="ai-risk-meter"><div class="risk-label">Hazard Detector Model</div><div class="progress-bar"><div class="progress-fill" id="riskFill" style="width: 76%"></div></div><div class="risk-stats">Risk Level: <strong id="riskPercent">76%</strong> | Confidence: <strong id="confidenceLevel">High (87%)</strong></div></div><div class="social-analyzer"><i class="fab fa-twitter"></i> NLP & Social Media Analyzer<div class="social-trend" id="socialTrend">⚠️ Cyclone mentions +42% in last hour</div></div></div>
+                </div>
+                <div class="three-col-grid">
+                    <div class="glass-card stats-card"><h4><i class="fas fa-chart-simple"></i> Quick Stats</h4><div class="stat-item"><span>Total Hazards:</span> <strong id="totalHazards">12</strong></div><div class="stat-item"><span>Active Alerts:</span> <strong id="activeAlertsCount">5</strong></div><div class="stat-item"><span>Safe Zones:</span> <strong>8</strong></div><div class="stat-item"><span>Reports Today:</span> <strong>24</strong></div></div>
+                    <div class="glass-card weather-widget"><h4><i class="fas fa-cloud-sun"></i> Coastal Weather</h4><div class="weather-temp" id="weatherTemp">28°C</div><div id="weatherDetails">Humidity: 82% | Wind: 22 km/h</div><div id="waveHeight">Wave Height: 1.8m</div></div>
+                    <div class="glass-card emergency-contacts-widget"><h4><i class="fas fa-phone-alt"></i> Emergency Contacts</h4><ul><li>NDRF: <strong>1070</strong></li><li>Coast Guard: <strong>1098</strong></li><li>INCOIS Helpline: <strong>+91-891-2500100</strong></li></ul></div>
+                </div>
+                <footer class="dashboard-footer"><p>© 2025 INCOIS – Ocean Hazard Reporting & Alert System | Ministry of Earth Sciences</p></footer>
+            </div>
+        </main>
+    </div>
+    <div id="hazardModal" class="modal"><div class="modal-content"><span class="close-modal">&times;</span><h3 id="modalTitle">Hazard Information</h3><div id="modalBody"></div></div></div>
+
+    <script>
+        // ========== PROTECTED: Redirect to login if not logged in ==========
+        let isLoggedIn = false;
+        if (localStorage.getItem('citizenLoggedIn') === 'true') {
+            isLoggedIn = true;
+            var userName = localStorage.getItem('citizenName') || 'Citizen';
+        } else if (sessionStorage.getItem('citizenLoggedIn') === 'true') {
+            isLoggedIn = true;
+            var userName = sessionStorage.getItem('citizenName') || 'Citizen';
+        }
+        if (!isLoggedIn) {
+            window.location.href = 'login.html';
+        }
+        document.getElementById('userName').innerText = userName;
+
+        // ========== ALL DASHBOARD FEATURES (same as before) ==========
+        const hazardData = [
+            { name: "High Waves", icon: "fas fa-water", desc: "Dangerous sea conditions, avoid beaches", risk: "medium", riskText: "Medium Risk", moreInfo: "Waves exceeding 3m can be dangerous. Avoid beaches during warnings." },
+            { name: "Cyclone", icon: "fas fa-wind", desc: "Intense rotating storm, high winds", risk: "high", riskText: "High Risk", moreInfo: "Cyclones cause severe damage. Listen to official warnings, evacuate if advised." },
+            { name: "Tsunami", icon: "fas fa-wave-square", desc: "Sudden sea level rise, move inland", risk: "high", riskText: "Critical", moreInfo: "Tsunamis are series of waves. Move immediately to high ground." },
+            { name: "Oil Spill", icon: "fas fa-oil-can", desc: "Marine pollution, avoid contact", risk: "medium", riskText: "Medium Risk", moreInfo: "Oil spills harm marine life. Report spills, avoid contact." },
+            { name: "Marine Heatwave", icon: "fas fa-thermometer-full", desc: "Abnormal warming of ocean", risk: "low", riskText: "Low Risk", moreInfo: "Prolonged warm temperatures affect marine life." },
+            { name: "Storm Surge", icon: "fas fa-tornado", desc: "Coastal flooding risk", risk: "high", riskText: "High Risk", moreInfo: "Coastal flooding – move to higher ground." }
+        ];
+
+        function generateHazardCards() {
+            const container = document.getElementById('hazardCardsGrid');
+            if (!container) return;
+            container.innerHTML = hazardData.map(h => `
+                <div class="hazard-card">
+                    <div class="hazard-icon"><i class="${h.icon}"></i></div>
+                    <h3>${h.name}</h3>
+                    <p>${h.desc}</p>
+                    <div class="risk-badge risk-${h.risk === 'high' ? 'high' : (h.risk === 'medium' ? 'medium' : 'low')}">${h.riskText}</div>
+                    <button class="more-info-btn" data-hazard="${h.name}"><i class="fas fa-info-circle"></i> More Info</button>
+                </div>
+            `).join('');
+            document.querySelectorAll('.more-info-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const hazard = hazardData.find(h => h.name === btn.getAttribute('data-hazard'));
+                    if (hazard) {
+                        document.getElementById('modalTitle').innerText = hazard.name;
+                        document.getElementById('modalBody').innerHTML = `<p>${hazard.moreInfo}</p><br><p><strong>Recommended action:</strong> Follow local authorities and INCOIS alerts.</p>`;
+                        document.getElementById('hazardModal').style.display = 'block';
+                    }
+                });
+            });
+        }
+
+        let miniMap;
+        function initMiniMap() {
+            const mapDiv = document.getElementById('miniMap');
+            if (!mapDiv) return;
+            miniMap = L.map('miniMap').setView([13.0827, 80.2707], 8);
+            L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', { attribution: '© OpenStreetMap' }).addTo(miniMap);
+            const markers = [
+                { lat: 13.0827, lng: 80.2707, name: "High Waves", color: "#FF9F43" },
+                { lat: 15.5, lng: 88.5, name: "Cyclone Zone", color: "#FF4D4D" },
+                { lat: 11.7, lng: 92.7, name: "Tsunami Watch", color: "#FF4D4D" }
+            ];
+            markers.forEach(m => L.circleMarker([m.lat, m.lng], { radius: 8, color: m.color, fillOpacity: 0.6 }).bindPopup(m.name).addTo(miniMap));
+            L.marker([12.98, 80.26], { icon: L.divIcon({ html: '<i class="fas fa-shield-alt" style="color:#00E676;"></i>', iconSize: [24,24] }) }).bindPopup("Safe Zone").addTo(miniMap);
+        }
+
+        function initDashboardStats() {
+            setInterval(() => {
+                const newRisk = Math.floor(Math.random() * (85 - 65 + 1) + 65);
+                document.getElementById('riskFill').style.width = `${newRisk}%`;
+                document.getElementById('riskPercent').innerText = `${newRisk}%`;
+                document.getElementById('confidenceLevel').innerText = newRisk > 75 ? "High (87%)" : (newRisk > 60 ? "Medium (72%)" : "Low (55%)");
+                const trends = ["⚠️ Cyclone mentions +42%", "🌊 High waves trending +28%", "🛢️ Oil spill reports increasing", "🌡️ Marine heatwave alert"];
+                document.getElementById('socialTrend').innerHTML = `⚠️ ${trends[Math.floor(Math.random() * trends.length)]}`;
+            }, 8000);
+            setInterval(() => {
+                const temps = [26,27,28,29,30];
+                document.getElementById('weatherTemp').innerHTML = `${temps[Math.floor(Math.random()*temps.length)]}°C`;
+                document.getElementById('weatherDetails').innerHTML = `Humidity: ${Math.floor(Math.random()*(90-70+1)+70)}% | Wind: ${Math.floor(Math.random()*(35-15+1)+15)} km/h`;
+                document.getElementById('waveHeight').innerHTML = `Wave Height: ${(Math.random() * (2.5 - 0.8) + 0.8).toFixed(1)}m`;
+            }, 10000);
+        }
+
+        function updateClock() {
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            const clockEl = document.getElementById('liveClock');
+            if (clockEl) clockEl.innerHTML = `<i class="far fa-clock"></i> ${timeStr}`;
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        function attachEventListeners() {
+            const pageMap = {
+                'live-map': 'live-map.html',
+                'active-alerts': 'alerts.html',
+                'report-hazard': 'report-incident.html',
+                'safety-guidelines': 'safety-rules.html',
+                'nearby-shelters': 'nearby-shelters.html',
+                'analytics': 'analytics.html',
+                'settings': 'settings.html',
+                'logout': 'logout.html'
+            };
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.addEventListener('click', () => {
+                    const page = item.getAttribute('data-page');
+                    if (page === 'dashboard') return;
+                    const target = pageMap[page];
+                    if (target) window.location.href = target;
+                    else alert(`Page "${page}.html" not found.`);
+                });
+            });
+
+            document.getElementById('viewAllHazardsBtn').onclick = () => window.location.href = 'alerts.html';
+            document.getElementById('safetyGuideBtn').onclick = () => window.location.href = 'safety-rules.html';
+            document.getElementById('liveMapBtn').onclick = () => window.location.href = 'live-map.html';
+            document.getElementById('gotoFullMapBtn').onclick = () => window.location.href = 'live-map.html';
+            document.getElementById('notifBell').onclick = () => alert("🔔 New alert: Cyclone watch issued for North Coast.");
+            
+            const searchInput = document.getElementById('globalSearch');
+            if (searchInput) {
+                searchInput.addEventListener('input', (e) => {
+                    const term = e.target.value.toLowerCase();
+                    document.querySelectorAll('.hazard-card').forEach(card => {
+                        const title = card.querySelector('h3').innerText.toLowerCase();
+                        card.style.display = title.includes(term) ? 'block' : 'none';
+                    });
+                });
+            }
+            
+            const modal = document.getElementById('hazardModal');
+            document.querySelector('.close-modal').onclick = () => modal.style.display = 'none';
+            window.onclick = (e) => { if (e.target === modal) modal.style.display = 'none'; };
+            
+            const profileBtn = document.getElementById('userProfileBtn');
+            const dropdown = document.getElementById('profileDropdown');
+            profileBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                dropdown.style.display = dropdown.style.display === 'block' ? 'none' : 'block';
+            });
+            document.addEventListener('click', () => { dropdown.style.display = 'none'; });
+            
+            document.getElementById('logoutBtn').addEventListener('click', (e) => {
+                e.preventDefault();
+                localStorage.removeItem('citizenLoggedIn');
+                localStorage.removeItem('citizenName');
+                localStorage.removeItem('rememberedEmail');
+                sessionStorage.removeItem('citizenLoggedIn');
+                sessionStorage.removeItem('citizenName');
+                window.location.href = 'login.html';
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            generateHazardCards();
+            initMiniMap();
+            initDashboardStats();
+            attachEventListeners();
+        });
+    </script>
+</body>
+</html>

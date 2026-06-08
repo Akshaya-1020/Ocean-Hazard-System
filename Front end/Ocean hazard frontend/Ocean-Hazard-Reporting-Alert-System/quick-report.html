@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quick Hazard Report | INCOIS</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        /* ===== COLOR VARIABLES ===== */
+        :root {
+            --primary-blue: #0c2461;
+            --secondary-blue: #1e3799;
+            --accent-blue: #3498db;
+            --success-green: #27ae60;
+            --warning-orange: #f39c12;
+            --danger-red: #e74c3c;
+            --critical-red: #c0392b;
+            --dark-gray: #2c3e50;
+            --medium-gray: #7f8c8d;
+            --light-gray: #ecf0f1;
+            --background: #f8f9fa;
+            --panel-bg: #ffffff;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.15);
+            --border-radius: 12px;
+            --transition: all 0.3s ease;
+            --gradient-primary: linear-gradient(135deg, var(--primary-blue) 0%, var(--secondary-blue) 100%);
+            --gradient-accent: linear-gradient(135deg, var(--accent-blue) 0%, #2980b9 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--gradient-primary);
+            color: var(--dark-gray);
+            line-height: 1.6;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* ===== ANIMATED BACKGROUND ===== */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.3;
+        }
+
+        .wave {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100px;
+            background: url('https://images.unsplash.com/photo-1534088568595-a066f410bcda?q=80&w=1000');
+            background-size: 1000px 100px;
+            animation: animateWave 20s linear infinite;
+        }
+
+        .wave:nth-child(2) {
+            animation: animateWave2 15s linear infinite;
+            opacity: 0.5;
+            animation-delay: -5s;
+            bottom: 10px;
+        }
+
+        .wave:nth-child(3) {
+            animation: animateWave 25s linear infinite;
+            opacity: 0.2;
+            animation-delay: -2s;
+            bottom: 15px;
+        }
+
+        @keyframes animateWave {
+            0% { background-position-x: 1000px; }
+            100% { background-position-x: 0px; }
+        }
+
+        @keyframes animateWave2 {
+            0% { background-position-x: 0px; }
+            100% { background-position-x: 1000px; }
+        }
+
+        /* ===== MAIN CONTAINER ===== */
+        .container {
+            max-width: 800px;
+            margin: 40px auto;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: var(--border-radius);
+            padding: 30px;
+            box-shadow: var(--shadow-lg);
+            position: relative;
+            overflow: hidden;
+            animation: slideUp 0.8s ease-out;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ===== HEADER ===== */
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            position: relative;
+            padding-bottom: 20px;
+        }
+
+        .header::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 4px;
+            background: var(--gradient-accent);
+            border-radius: 2px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .logo i {
+            font-size: 48px;
+            color: var(--accent-blue);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .logo h1 {
+            font-size: 36px;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 800;
+        }
+
+        .subtitle {
+            color: var(--medium-gray);
+            font-size: 16px;
+            margin-top: 10px;
+        }
+
+        /* ===== FORM STYLES ===== */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            position: relative;
+            transition: var(--transition);
+        }
+
+        .form-group.full-width {
+            grid-column: span 2;
+        }
+
+        .form-group label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark-gray);
+            font-size: 15px;
+        }
+
+        .form-group label i {
+            color: var(--accent-blue);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 14px 15px;
+            border: 2px solid var(--light-gray);
+            border-radius: var(--border-radius);
+            font-size: 15px;
+            transition: var(--transition);
+            background: white;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+            transform: translateY(-2px);
+        }
+
+        select.form-control {
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233498db' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 15px center;
+            background-size: 16px;
+            padding-right: 40px;
+            cursor: pointer;
+        }
+
+        textarea.form-control {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        /* ===== FILE UPLOAD ===== */
+        .file-upload-container {
+            border: 2px dashed var(--accent-blue);
+            border-radius: var(--border-radius);
+            padding: 25px;
+            text-align: center;
+            transition: var(--transition);
+            cursor: pointer;
+            background: rgba(52, 152, 219, 0.05);
+        }
+
+        .file-upload-container:hover {
+            background: rgba(52, 152, 219, 0.1);
+            border-color: var(--secondary-blue);
+            transform: translateY(-3px);
+        }
+
+        .file-upload-container i {
+            font-size: 48px;
+            color: var(--accent-blue);
+            margin-bottom: 15px;
+        }
+
+        .file-upload-label {
+            font-weight: 600;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .file-preview {
+            margin-top: 15px;
+            display: none;
+        }
+
+        .file-preview img {
+            max-width: 100%;
+            max-height: 150px;
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+        }
+
+        /* ===== LOCATION SECTION ===== */
+        .location-container {
+            position: relative;
+        }
+
+        .location-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .btn-location {
+            padding: 10px 15px;
+            background: var(--light-gray);
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-location:hover {
+            background: var(--accent-blue);
+            color: white;
+        }
+
+        #map {
+            height: 200px;
+            border-radius: var(--border-radius);
+            margin-top: 15px;
+            display: none;
+            border: 2px solid var(--light-gray);
+        }
+
+        /* ===== PRIORITY SELECTION ===== */
+        .priority-container {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .priority-option {
+            flex: 1;
+            text-align: center;
+            padding: 15px;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: var(--transition);
+            border: 2px solid var(--light-gray);
+            background: white;
+        }
+
+        .priority-option:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow);
+        }
+
+        .priority-option.selected {
+            border-color: var(--accent-blue);
+            background: rgba(52, 152, 219, 0.1);
+        }
+
+        .priority-option.critical {
+            border-color: var(--critical-red);
+        }
+
+        .priority-option.critical.selected {
+            background: rgba(192, 57, 43, 0.1);
+        }
+
+        .priority-option.high {
+            border-color: var(--danger-red);
+        }
+
+        .priority-option.high.selected {
+            background: rgba(231, 76, 60, 0.1);
+        }
+
+        .priority-option.medium {
+            border-color: var(--warning-orange);
+        }
+
+        .priority-option.medium.selected {
+            background: rgba(243, 156, 18, 0.1);
+        }
+
+        .priority-option.low {
+            border-color: var(--success-green);
+        }
+
+        .priority-option.low.selected {
+            background: rgba(39, 174, 96, 0.1);
+        }
+
+        .priority-icon {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .priority-label {
+            font-weight: 600;
+            display: block;
+        }
+
+        /* ===== SUBMIT BUTTON ===== */
+        .submit-container {
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .btn-submit {
+            padding: 18px 40px;
+            background: var(--gradient-accent);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 10px 20px rgba(52, 152, 219, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(52, 152, 219, 0.4);
+        }
+
+        .btn-submit:active {
+            transform: translateY(-2px);
+        }
+
+        .btn-submit::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: 0.5s;
+        }
+
+        .btn-submit:hover::before {
+            left: 100%;
+        }
+
+        .btn-submit:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* ===== BACK BUTTON ===== */
+        .back-container {
+            text-align: center;
+            margin-top: 25px;
+        }
+
+        .btn-back {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--accent-blue);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 16px;
+            padding: 10px 20px;
+            border-radius: 8px;
+            transition: var(--transition);
+        }
+
+        .btn-back:hover {
+            background: rgba(52, 152, 219, 0.1);
+            transform: translateX(-5px);
+        }
+
+        /* ===== LOADING ANIMATION ===== */
+        .loading {
+            display: none;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid var(--light-gray);
+            border-top: 5px solid var(--accent-blue);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* ===== RESPONSIVE DESIGN ===== */
+        @media (max-width: 768px) {
+            .container {
+                margin: 20px;
+                padding: 20px;
+            }
+            
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .form-group.full-width {
+                grid-column: span 1;
+            }
+            
+            .priority-container {
+                flex-direction: column;
+            }
+            
+            .logo h1 {
+                font-size: 28px;
+            }
+        }
+
+        /* ===== FORM VALIDATION STYLES ===== */
+        .form-group.error .form-control {
+            border-color: var(--danger-red);
+        }
+
+        .form-group.success .form-control {
+            border-color: var(--success-green);
+        }
+
+        .error-message {
+            color: var(--danger-red);
+            font-size: 13px;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .form-group.error .error-message {
+            display: block;
+        }
+
+        .char-count {
+            text-align: right;
+            font-size: 12px;
+            color: var(--medium-gray);
+            margin-top: 5px;
+        }
+
+        .char-count.warning {
+            color: var(--warning-orange);
+        }
+
+        .char-count.error {
+            color: var(--danger-red);
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="bg-animation">
+        <div class="wave"></div>
+        <div class="wave"></div>
+        <div class="wave"></div>
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <div class="logo">
+                <i class="fas fa-exclamation-triangle"></i>
+                <h1>Quick Hazard Report</h1>
+            </div>
+            <p class="subtitle">Report marine hazards in real-time. Your report helps protect coastal communities.</p>
+        </div>
+
+        <form id="hazardReportForm">
+            <div class="form-grid">
+                <!-- Hazard Type -->
+                <div class="form-group">
+                    <label for="hazardType"><i class="fas fa-bolt"></i> Hazard Type</label>
+                    <select id="hazardType" class="form-control" required>
+                        <option value="">Select a hazard type</option>
+                        <option value="high_waves">🌊 High Waves</option>
+                        <option value="cyclone">🌀 Cyclone</option>
+                        <option value="tsunami">🌋 Tsunami</option>
+                        <option value="oil_spill">🛢️ Oil Spill</option>
+                        <option value="storm_surge">🌧️ Storm Surge</option>
+                        <option value="marine_heatwave">🔥 Marine Heatwave</option>
+                        <option value="other">⚠️ Other Hazard</option>
+                    </select>
+                    <div class="error-message">Please select a hazard type</div>
+                </div>
+
+                <!-- Priority Level -->
+                <div class="form-group">
+                    <label for="priority"><i class="fas fa-flag"></i> Priority Level</label>
+                    <div class="priority-container">
+                        <div class="priority-option low" data-priority="low">
+                            <i class="fas fa-flag priority-icon"></i>
+                            <span class="priority-label">Low</span>
+                        </div>
+                        <div class="priority-option medium" data-priority="medium">
+                            <i class="fas fa-flag priority-icon"></i>
+                            <span class="priority-label">Medium</span>
+                        </div>
+                        <div class="priority-option high" data-priority="high">
+                            <i class="fas fa-flag priority-icon"></i>
+                            <span class="priority-label">High</span>
+                        </div>
+                        <div class="priority-option critical" data-priority="critical">
+                            <i class="fas fa-flag priority-icon"></i>
+                            <span class="priority-label">Critical</span>
+                        </div>
+                    </div>
+                    <input type="hidden" id="priority" name="priority" value="medium" required>
+                    <div class="error-message">Please select a priority level</div>
+                </div>
+
+                <!-- Description -->
+                <div class="form-group full-width">
+                    <label for="description"><i class="fas fa-align-left"></i> Description</label>
+                    <textarea id="description" class="form-control" placeholder="Describe the situation in detail. Include time, intensity, and any observed impacts..." maxlength="500" required></textarea>
+                    <div class="char-count" id="charCount">0/500 characters</div>
+                    <div class="error-message">Please provide a description (minimum 20 characters)</div>
+                </div>
+
+                <!-- Photo Upload -->
+                <div class="form-group full-width">
+                    <label><i class="fas fa-camera"></i> Upload Evidence</label>
+                    <div class="file-upload-container" id="fileUploadContainer">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <div class="file-upload-label">Drag & drop or click to upload</div>
+                        <div class="file-hint">Supports JPG, PNG up to 5MB</div>
+                        <input type="file" id="photoUpload" class="file-input" accept="image/*">
+                    </div>
+                    <div class="file-preview" id="filePreview">
+                        <img id="previewImage" src="" alt="Preview">
+                        <button type="button" id="removeImage" class="btn-location" style="margin-top: 10px;">
+                            <i class="fas fa-trash"></i> Remove Image
+                        </button>
+                    </div>
+                    <div class="error-message" id="fileError"></div>
+                </div>
+
+                <!-- Location -->
+                <div class="form-group full-width location-container">
+                    <label for="location"><i class="fas fa-map-marker-alt"></i> Location</label>
+                    <input type="text" id="location" class="form-control" placeholder="Enter location or use buttons below" required>
+                    <div class="location-buttons">
+                        <button type="button" id="detectLocation" class="btn-location">
+                            <i class="fas fa-location-crosshairs"></i> Use My Location
+                        </button>
+                        <button type="button" id="selectOnMap" class="btn-location">
+                            <i class="fas fa-map"></i> Select on Map
+                        </button>
+                        <button type="button" id="clearLocation" class="btn-location" style="display: none;">
+                            <i class="fas fa-times"></i> Clear
+                        </button>
+                    </div>
+                    <div id="map"></div>
+                    <div class="error-message">Please provide a location</div>
+                </div>
+
+                <!-- Contact Info (Optional) -->
+                <div class="form-group">
+                    <label for="contactName"><i class="fas fa-user"></i> Your Name (Optional)</label>
+                    <input type="text" id="contactName" class="form-control" placeholder="John Doe">
+                </div>
+
+                <div class="form-group">
+                    <label for="contactPhone"><i class="fas fa-phone"></i> Phone (Optional)</label>
+                    <input type="tel" id="contactPhone" class="form-control" placeholder="+91 9876543210">
+                </div>
+            </div>
+
+            <!-- Submit Button -->
+            <div class="submit-container">
+                <button type="submit" class="btn-submit" id="submitBtn">
+                    <i class="fas fa-paper-plane"></i> Submit Report
+                </button>
+            </div>
+
+            <!-- Loading Animation -->
+            <div class="loading" id="loadingIndicator">
+                <div class="spinner"></div>
+                <p>Submitting your report...</p>
+            </div>
+        </form>
+
+        <!-- Back Button -->
+        <div class="back-container">
+            <a href="index.html" class="btn-back">
+                <i class="fas fa-arrow-left"></i> Back to Dashboard
+            </a>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize variables
+            let map = null;
+            let marker = null;
+            let selectedPriority = 'medium';
+            let selectedFile = null;
+            let userLocation = null;
+
+            // Initialize priority selection
+            document.querySelectorAll('.priority-option').forEach(option => {
+                option.addEventListener('click', function() {
+                    document.querySelectorAll('.priority-option').forEach(opt => {
+                        opt.classList.remove('selected');
+                    });
+                    this.classList.add('selected');
+                    selectedPriority = this.getAttribute('data-priority');
+                    document.getElementById('priority').value = selectedPriority;
+                });
+            });
+
+            // Set default priority
+            document.querySelector('.priority-option[data-priority="medium"]').classList.add('selected');
+
+            // Character counter for description
+            const description = document.getElementById('description');
+            const charCount = document.getElementById('charCount');
+            
+            description.addEventListener('input', function() {
+                const length = this.value.length;
+                charCount.textContent = `${length}/500 characters`;
+                
+                if (length > 450) {
+                    charCount.classList.add('warning');
+                } else {
+                    charCount.classList.remove('warning');
+                }
+                
+                if (length > 500) {
+                    charCount.classList.add('error');
+                } else {
+                    charCount.classList.remove('error');
+                }
+                
+                // Validate description
+                validateField(this, length >= 20);
+            });
+
+            // File upload handling
+            const fileUploadContainer = document.getElementById('fileUploadContainer');
+            const fileInput = document.getElementById('photoUpload');
+            const filePreview = document.getElementById('filePreview');
+            const previewImage = document.getElementById('previewImage');
+            const removeImageBtn = document.getElementById('removeImage');
+            const fileError = document.getElementById('fileError');
+
+            fileUploadContainer.addEventListener('click', () => fileInput.click());
+            fileUploadContainer.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                fileUploadContainer.style.borderColor = 'var(--secondary-blue)';
+                fileUploadContainer.style.backgroundColor = 'rgba(52, 152, 219, 0.15)';
+            });
+            fileUploadContainer.addEventListener('dragleave', () => {
+                fileUploadContainer.style.borderColor = 'var(--accent-blue)';
+                fileUploadContainer.style.backgroundColor = 'rgba(52, 152, 219, 0.05)';
+            });
+            fileUploadContainer.addEventListener('drop', (e) => {
+                e.preventDefault();
+                fileUploadContainer.style.borderColor = 'var(--accent-blue)';
+                fileUploadContainer.style.backgroundColor = 'rgba(52, 152, 219, 0.05)';
+                
+                if (e.dataTransfer.files.length) {
+                    handleFileSelect(e.dataTransfer.files[0]);
+                }
+            });
+
+            fileInput.addEventListener('change', (e) => {
+                if (e.target.files.length) {
+                    handleFileSelect(e.target.files[0]);
+                }
+            });
+
+            function handleFileSelect(file) {
+                // Validate file
+                const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif'];
+                const maxSize = 5 * 1024 * 1024; // 5MB
+                
+                if (!validTypes.includes(file.type)) {
+                    showFileError('Please upload a valid image file (JPG, PNG, GIF)');
+                    return;
+                }
+                
+                if (file.size > maxSize) {
+                    showFileError('File size must be less than 5MB');
+                    return;
+                }
+                
+                selectedFile = file;
+                fileError.style.display = 'none';
+                
+                // Show preview
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    previewImage.src = e.target.result;
+                    filePreview.style.display = 'block';
+                    fileUploadContainer.style.display = 'none';
+                };
+                reader.readAsDataURL(file);
+            }
+
+            removeImageBtn.addEventListener('click', function() {
+                selectedFile = null;
+                filePreview.style.display = 'none';
+                fileUploadContainer.style.display = 'block';
+                fileInput.value = '';
+            });
+
+            function showFileError(message) {
+                fileError.textContent = message;
+                fileError.style.display = 'block';
+            }
+
+            // Location handling
+            const locationInput = document.getElementById('location');
+            const detectLocationBtn = document.getElementById('detectLocation');
+            const selectOnMapBtn = document.getElementById('selectOnMap');
+            const clearLocationBtn = document.getElementById('clearLocation');
+            const mapContainer = document.getElementById('map');
+
+            detectLocationBtn.addEventListener('click', function() {
+                if (!navigator.geolocation) {
+                    showLocationError('Geolocation is not supported by your browser');
+                    return;
+                }
+                
+                this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Detecting...';
+                this.disabled = true;
+                
+                navigator.geolocation.getCurrentPosition(
+                    function(position) {
+                        const lat = position.coords.latitude;
+                        const lng = position.coords.longitude;
+                        userLocation = { lat, lng };
+                        
+                        // Reverse geocode to get address
+                        fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`)
+                            .then(response => response.json())
+                            .then(data => {
+                                const address = data.display_name || `${lat.toFixed(4)}, ${lng.toFixed(4)}`;
+                                locationInput.value = address;
+                                validateField(locationInput, true);
+                                
+                                detectLocationBtn.innerHTML = '<i class="fas fa-location-crosshairs"></i> Use My Location';
+                                detectLocationBtn.disabled = false;
+                                clearLocationBtn.style.display = 'inline-flex';
+                                
+                                // Show success animation
+                                locationInput.classList.add('success');
+                                setTimeout(() => {
+                                    locationInput.classList.remove('success');
+                                }, 2000);
+                            })
+                            .catch(() => {
+                                locationInput.value = `${lat.toFixed(4)}, ${lng.toFixed(4)}`;
+                                detectLocationBtn.innerHTML = '<i class="fas fa-location-crosshairs"></i> Use My Location';
+                                detectLocationBtn.disabled = false;
+                                clearLocationBtn.style.display = 'inline-flex';
+                            });
+                    },
+                    function(error) {
+                        let errorMessage = 'Unable to retrieve your location';
+                        if (error.code === error.PERMISSION_DENIED) {
+                            errorMessage = 'Location permission denied. Please enable location services.';
+                        } else if (error.code === error.TIMEOUT) {
+                            errorMessage = 'Location request timed out. Please try again.';
+                        }
+                        
+                        showLocationError(errorMessage);
+                        detectLocationBtn.innerHTML = '<i class="fas fa-location-crosshairs"></i> Use My Location';
+                        detectLocationBtn.disabled = false;
+                    }
+                );
+            });
+
+            selectOnMapBtn.addEventListener('click', function() {
+                if (!map) {
+                    // Initialize map
+                    mapContainer.style.display = 'block';
+                    map = L.map('map').setView([20.5937, 78.9629], 5); // Center on India
+                    
+                    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                        attribution: '© OpenStreetMap contributors'
+                    }).addTo(map);
+                    
+                    // Add click handler to map
+                    map.on('click', function(e) {
+                        if (marker) {
+                            map.removeLayer(marker);
+                        }
+                        
+                        marker = L.marker(e.latlng).addTo(map);
+                        userLocation = { lat: e.latlng.lat, lng: e.latlng.lng };
+                        
+                        // Reverse geocode
+                        fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${e.latlng.lat}&lon=${e.latlng.lng}`)
+                            .then(response => response.json())
+                            .then(data => {
+                                const address = data.display_name || `${e.latlng.lat.toFixed(4)}, ${e.latlng.lng.toFixed(4)}`;
+                                locationInput.value = address;
+                                validateField(locationInput, true);
+                                clearLocationBtn.style.display = 'inline-flex';
+                            });
+                    });
+                } else {
+                    mapContainer.style.display = 'block';
+                }
+                
+                this.style.display = 'none';
+            });
+
+            clearLocationBtn.addEventListener('click', function() {
+                locationInput.value = '';
+                userLocation = null;
+                
+                if (marker && map) {
+                    map.removeLayer(marker);
+                    marker = null;
+                }
+                
+                this.style.display = 'none';
+                selectOnMapBtn.style.display = 'inline-flex';
+                validateField(locationInput, false);
+            });
+
+            function showLocationError(message) {
+                const errorDiv = locationInput.parentElement.querySelector('.error-message');
+                errorDiv.textContent = message;
+                errorDiv.style.display = 'block';
+                locationInput.classList.add('error');
+                
+                setTimeout(() => {
+                    errorDiv.style.display = 'none';
+                    locationInput.classList.remove('error');
+                }, 5000);
+            }
+
+            // Form validation
+            function validateField(field, isValid) {
+                const formGroup = field.closest('.form-group');
+                
+                if (isValid) {
+                    formGroup.classList.remove('error');
+                    formGroup.classList.add('success');
+                    setTimeout(() => {
+                        formGroup.classList.remove('success');
+                    }, 2000);
+                } else {
+                    formGroup.classList.add('error');
+                    formGroup.classList.remove('success');
+                }
+                
+                return isValid;
+            }
+
+            // Form submission
+            const form = document.getElementById('hazardReportForm');
+            const submitBtn = document.getElementById('submitBtn');
+            const loadingIndicator = document.getElementById('loadingIndicator');
+
+            form.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                
+                // Validate all fields
+                let isValid = true;
+                
+                // Hazard type
+                const hazardType = document.getElementById('hazardType');
+                if (!hazardType.value) {
+                    isValid = validateField(hazardType, false);
+                }
+                
+                // Description
+                if (description.value.length < 20) {
+                    isValid = validateField(description, false);
+                }
+                
+                // Location
+                if (!locationInput.value.trim()) {
+                    isValid = validateField(locationInput, false);
+                }
+                
+                if (!isValid) {
+                    // Shake form to indicate error
+                    form.style.animation = 'none';
+                    setTimeout(() => {
+                        form.style.animation = 'shake 0.5s';
+                    }, 10);
+                    
+                    // Scroll to first error
+                    const firstError = form.querySelector('.error');
+                    if (firstError) {
+                        firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }
+                    
+                    return;
+                }
+                
+                // Disable submit button and show loading
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Submitting...';
+                loadingIndicator.style.display = 'block';
+                
+                // Prepare form data
+                const formData = new FormData();
+                formData.append('hazardType', hazardType.value);
+                formData.append('priority', selectedPriority);
+                formData.append('description', description.value);
+                formData.append('location', locationInput.value);
+                formData.append('contactName', document.getElementById('contactName').value);
+                formData.append('contactPhone', document.getElementById('contactPhone').value);
+                formData.append('coordinates', userLocation ? JSON.stringify(userLocation) : '');
+                
+                if (selectedFile) {
+                    formData.append('photo', selectedFile);
+                }
+                
+                // Simulate API call (replace with actual API endpoint)
+                setTimeout(() => {
+                    // Simulate successful submission
+                    loadingIndicator.style.display = 'none';
+                    
+                    // Show success message
+                    Swal.fire({
+                        title: 'Report Submitted Successfully!',
+                        text: 'Your hazard report has been received and is being processed. Reference ID: INC-' + Date.now().toString().slice(-6),
+                        icon: 'success',
+                        confirmButtonColor: 'var(--accent-blue)',
+                        confirmButtonText: 'OK',
+                        allowOutsideClick: false
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            // Reset form
+                            form.reset();
+                            selectedFile = null;
+                            filePreview.style.display = 'none';
+                            fileUploadContainer.style.display = 'block';
+                            locationInput.value = '';
+                            userLocation = null;
+                            charCount.textContent = '0/500 characters';
+                            document.querySelector('.priority-option[data-priority="medium"]').click();
+                            
+                            if (marker && map) {
+                                map.removeLayer(marker);
+                                marker = null;
+                            }
+                            
+                            // Reset submit button
+                            submitBtn.disabled = false;
+                            submitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Submit Report';
+                            
+                            // Redirect to dashboard after 2 seconds
+                            setTimeout(() => {
+                                window.location.href = 'index.html';
+                            }, 2000);
+                        }
+                    });
+                }, 2000);
+                
+                // In a real application, you would use fetch to send data to your server:
+                /*
+                try {
+                    const response = await fetch('https://your-api-endpoint.com/report', {
+                        method: 'POST',
+                        body: formData
+                    });
+                    
+                    const result = await response.json();
+                    
+                    if (response.ok) {
+                        // Show success message
+                    } else {
+                        throw new Error(result.message || 'Submission failed');
+                    }
+                } catch (error) {
+                    // Show error message
+                    Swal.fire({
+                        title: 'Submission Failed',
+                        text: error.message,
+                        icon: 'error',
+                        confirmButtonColor: 'var(--danger-red)'
+                    });
+                    
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Submit Report';
+                    loadingIndicator.style.display = 'none';
+                }
+                */
+            });
+
+            // Add shake animation for form errors
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes shake {
+                    0%, 100% { transform: translateX(0); }
+                    10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+                    20%, 40%, 60%, 80% { transform: translateX(5px); }
+                }
+            `;
+            document.head.appendChild(style);
+
+            // Add real-time hazard type effects
+            const hazardTypeSelect = document.getElementById('hazardType');
+            hazardTypeSelect.addEventListener('change', function() {
+                const container = document.querySelector('.container');
+                
+                // Remove any existing hazard class
+                container.classList.remove(
+                    'hazard-high-waves',
+                    'hazard-cyclone',
+                    'hazard-tsunami',
+                    'hazard-oil-spill',
+                    'hazard-storm-surge',
+                    'hazard-heatwave'
+                );
+                
+                // Add class based on selection
+                if (this.value) {
+                    container.classList.add(`hazard-${this.value}`);
+                }
+                
+                // Validate field
+                validateField(this, this.value !== '');
+            });
+
+            // Initialize tooltips for better UX
+            const tooltips = [
+                { element: hazardTypeSelect, text: 'Select the type of hazard you are reporting' },
+                { element: description, text: 'Provide detailed information about what you observed' },
+                { element: locationInput, text: 'Specify where the hazard is occurring' }
+            ];
+
+            tooltips.forEach(tip => {
+                tip.element.addEventListener('focus', function() {
+                    // In a real implementation, you might show a tooltip
+                    console.log(tip.text);
+                });
+            });
+        });
+    </script>
+</body>
+</html>

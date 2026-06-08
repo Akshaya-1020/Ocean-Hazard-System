@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Incident Reports | INCOIS</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- Font Awesome for icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root {
+    --primary-blue: #0c2461;
+    --secondary-blue: #1e3799;
+    --accent-blue: #3498db;
+    --success-green: #27ae60;
+    --warning-orange: #f39c12;
+    --danger-red: #e74c3c;
+    --critical-red: #c0392b;
+    --dark-gray: #2c3e50;
+    --medium-gray: #7f8c8d;
+    --light-gray: #ecf0f1;
+    --background: #f8f9fa;
+    --panel-bg: #ffffff;
+    --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.15);
+    --border-radius: 12px;
+    --transition: all 0.3s ease;
+}
+
+body{
+    margin:0;
+    font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background:linear-gradient(135deg, var(--primary-blue) 0%, var(--secondary-blue) 100%);
+    color:#fff;
+    min-height: 100vh;
+}
+.container{
+    padding:40px;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+h1 {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 30px;
+    font-size: 32px;
+    font-weight: 700;
+    color: white;
+}
+h1 i {
+    color: var(--accent-blue);
+    font-size: 36px;
+}
+table{
+    width:100%;
+    border-collapse:collapse;
+    background:rgba(255,255,255,0.1);
+    border-radius:var(--border-radius);
+    overflow:hidden;
+    backdrop-filter: blur(10px);
+    box-shadow: var(--shadow-lg);
+    margin-bottom: 40px;
+}
+th,td{
+    padding:18px 20px;
+    text-align:left;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+th{
+    background:rgba(0,0,0,0.3);
+    font-weight: 600;
+    font-size: 16px;
+    letter-spacing: 0.5px;
+}
+tr:hover{
+    background:rgba(255,255,255,0.08);
+    transform: translateY(-1px);
+    transition: var(--transition);
+}
+tr {
+    transition: var(--transition);
+}
+td {
+    font-size: 15px;
+}
+.status-badge {
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    display: inline-block;
+}
+.status-verified {
+    background: rgba(39, 174, 96, 0.2);
+    color: #27ae60;
+    border: 1px solid rgba(39, 174, 96, 0.3);
+}
+.status-pending {
+    background: rgba(243, 156, 18, 0.2);
+    color: #f39c12;
+    border: 1px solid rgba(243, 156, 18, 0.3);
+}
+.status-alert {
+    background: rgba(231, 76, 60, 0.2);
+    color: #e74c3c;
+    border: 1px solid rgba(231, 76, 60, 0.3);
+    animation: alertPulse 2s infinite;
+}
+@keyframes alertPulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.8; }
+}
+.hazard-icon {
+    margin-right: 8px;
+    font-size: 14px;
+}
+.back-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 16px 32px;
+    background: linear-gradient(135deg, var(--accent-blue) 0%, var(--secondary-blue) 100%);
+    color: white;
+    border: none;
+    border-radius: var(--border-radius);
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+    text-decoration: none;
+    box-shadow: var(--shadow);
+    position: relative;
+    overflow: hidden;
+    margin-top: 20px;
+}
+.back-button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(52, 152, 219, 0.4);
+}
+.back-button:active {
+    transform: translateY(-1px);
+}
+.back-button::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+    transition: 0.5s;
+}
+.back-button:hover::before {
+    left: 100%;
+}
+.back-button i {
+    font-size: 18px;
+    transition: transform 0.3s ease;
+}
+.back-button:hover i {
+    transform: translateX(-3px);
+}
+.button-container {
+    text-align: center;
+    margin-top: 40px;
+}
+.reports-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+.report-stats {
+    display: flex;
+    gap: 20px;
+    background: rgba(255, 255, 255, 0.1);
+    padding: 15px 25px;
+    border-radius: var(--border-radius);
+    backdrop-filter: blur(5px);
+}
+.stat-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.stat-value {
+    font-size: 24px;
+    font-weight: 700;
+}
+.stat-label {
+    font-size: 14px;
+    opacity: 0.9;
+}
+@media (max-width: 768px) {
+    .container {
+        padding: 20px;
+    }
+    .reports-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    table {
+        font-size: 14px;
+    }
+    th, td {
+        padding: 12px 15px;
+    }
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+    <div class="reports-header">
+        <h1><i class="fas fa-file-alt"></i> Incident Reports</h1>
+        <div class="report-stats">
+            <div class="stat-item">
+                <div class="stat-value">3</div>
+                <div class="stat-label">Total Reports</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value">1</div>
+                <div class="stat-label">Critical</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value">2</div>
+                <div class="stat-label">Active</div>
+            </div>
+        </div>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Hazard</th>
+                <th>Location</th>
+                <th>Status</th>
+                <th>Priority</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>#101</td>
+                <td><i class="fas fa-water hazard-icon"></i> High Waves</td>
+                <td>Vizag</td>
+                <td><span class="status-badge status-verified">Verified</span></td>
+                <td><span class="status-badge" style="background: rgba(243, 156, 18, 0.2); color: #f39c12; border: 1px solid rgba(243, 156, 18, 0.3);">Medium</span></td>
+            </tr>
+            <tr>
+                <td>#102</td>
+                <td><i class="fas fa-oil-can hazard-icon"></i> Oil Spill</td>
+                <td>Chennai</td>
+                <td><span class="status-badge status-pending">Pending</span></td>
+                <td><span class="status-badge" style="background: rgba(231, 76, 60, 0.2); color: #e74c3c; border: 1px solid rgba(231, 76, 60, 0.3);">High</span></td>
+            </tr>
+            <tr>
+                <td>#103</td>
+                <td><i class="fas fa-wind hazard-icon"></i> Cyclone</td>
+                <td>Odisha</td>
+                <td><span class="status-badge status-alert">Alert Issued</span></td>
+                <td><span class="status-badge" style="background: rgba(192, 57, 43, 0.2); color: #c0392b; border: 1px solid rgba(192, 57, 43, 0.3);">Critical</span></td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="button-container">
+        <a href="index.html" class="back-button">
+            <i class="fas fa-arrow-left"></i>
+            Back to Dashboard
+        </a>
+    </div>
+</div>
+
+<script>
+    // Add click animation to table rows
+    document.querySelectorAll('tbody tr').forEach(row => {
+        row.addEventListener('click', function() {
+            this.style.transform = 'scale(0.99)';
+            setTimeout(() => {
+                this.style.transform = '';
+            }, 150);
+        });
+    });
+</script>
+</body>
+</html>
